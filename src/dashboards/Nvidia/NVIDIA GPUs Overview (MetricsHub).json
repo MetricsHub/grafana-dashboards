@@ -3,7 +3,7 @@
   "kind": "Dashboard",
   "metadata": {
     "name": "mh-nvidia-gpus-ov",
-    "generation": 75,
+    "generation": 82,
     "creationTimestamp": "2026-11-17T15:49:58Z",
     "labels": {},
     "annotations": {}
@@ -961,7 +961,6 @@
                 "alertInstanceLabelFilter": "alertname=~\"MetricsHub-(GPU|Hardware).*\", connector_id=\"NvidiaDCGMExporter\", host_name=~\"${model_hosts:regex}\"",
                 "alertName": "",
                 "dashboardAlerts": false,
-                "datasource": "prometheus",
                 "groupBy": [],
                 "groupMode": "default",
                 "maxItems": 20,
@@ -1020,7 +1019,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(count by (host_name, id) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}))",
+                        "expr": "count(count by (host_name, hw_gpu_index) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}))",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "GPUs",
@@ -1184,7 +1183,7 @@
         "spec": {
           "id": 54,
           "title": "Telemetry Coverage",
-          "description": "Share of the GPUs seen in the last 24 hours that are reporting utilization, temperature and power right now.\n\nBelow 100% means some GPUs stopped reporting, or never send part of their data, so the fleet figures leave them out. A server that goes silent lowers this figure for a day.",
+          "description": "Share of the GPUs seen in the last 24 hours that are reporting utilization, temperature and power right now. A GPU in MIG mode reports no utilization, so it counts once it reports temperature and power.\n\nBelow 100% means some GPUs stopped reporting, or never send part of their data, so the fleet figures leave them out. A server that goes silent lowers this figure for a day.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1200,7 +1199,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\n  count(\n    count by (host_name, id) (hw_gpu_utilization_ratio{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_gpu_task=\"general\"})\n    and on (host_name, id)\n    count by (host_name, id) (hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", sensor_location=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})\n    and on (host_name, id)\n    count by (host_name, id) (hw_power_watts{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})\n  )\n  or vector(0)\n)\n/\ncount(count by (host_name, id) (max_over_time(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}[1d])))",
+                        "expr": "(\n  count(\n    (\n      count by (host_name, hw_gpu_index) (hw_gpu_utilization_ratio{connector_id=\"NvidiaDCGMExporter\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_gpu_task=\"general\"})\n      or\n      count by (host_name, hw_gpu_index) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})\n    )\n    and on (host_name, hw_gpu_index)\n    count by (host_name, hw_gpu_index) (hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", sensor_location=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})\n    and on (host_name, hw_gpu_index)\n    count by (host_name, hw_gpu_index) (hw_power_watts{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})\n  )\n  or vector(0)\n)\n/\ncount(count by (host_name, hw_gpu_index) (max_over_time(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}[1d])))",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Coverage",
@@ -1802,7 +1801,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (hw_gpu_model) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})",
+                        "expr": "count by (hw_gpu_model) (count by (host_name, hw_gpu_index, hw_gpu_model) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}))",
                         "instant": true,
                         "interval": "1m",
                         "legendFormat": "{{hw_gpu_model}}",
@@ -1898,7 +1897,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(hw_power_watts{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})\nor vector(0)",
+                        "expr": "sum(\n  max by (host_name, hw_gpu_index) (hw_power_watts{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})\n  or\n  max by (host_name, hw_gpu_index) (hw_power_watts{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})\n)\nor vector(0)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Power",
@@ -1987,7 +1986,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(increase(hw_energy_joules_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"}[$__range])) / 3600000\nor vector(0)",
+                        "expr": "sum(increase(max by (host_name, hw_gpu_index) (hw_energy_joules_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})[$__range:1m])) / 3600000\nor vector(0)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Energy",
@@ -3204,7 +3203,7 @@
         "spec": {
           "id": 64,
           "title": "Memory",
-          "description": "GPU memory in use across the fleet over time, and the average share of memory used per GPU.\n\nEach point is the average of the time it covers, with at most 500 points across the chart: one every 15 minutes over a week, one every 2 minutes over a day.",
+          "description": "GPU memory in use across the fleet over time, and the average share of memory used per GPU.\n\nA GPU in MIG mode that the exporter only reports through its instances is read from them. Its total is then the memory its instances hold, which can be less than the memory installed. It counts in the average share only when each of its instances reports both its usage and its capacity.\n\nEach point is the average of the time it covers, with at most 500 points across the chart: one every 15 minutes over a week, one every 2 minutes over a day.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3220,7 +3219,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(avg_over_time(hw_gpu_memory_usage_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_gpu_memory_state=\"used\"}[$__interval:1m]))",
+                        "expr": "sum(avg_over_time((\n  max by (host_name, hw_gpu_index) (hw_gpu_memory_usage_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_gpu_memory_state=\"used\"})\n  or\n  sum by (host_name, hw_gpu_index) (max by (host_name, hw_gpu_index, hw_gpu_nvidia_mig_instance_id) (hw_gpu_memory_usage_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_gpu_memory_state=\"used\"}))\n)[$__interval:1m]))",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "used",
@@ -3244,7 +3243,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(hw_gpu_memory_limit_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})",
+                        "expr": "sum(\n  max by (host_name, hw_gpu_index) (hw_gpu_memory_limit_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})\n  or\n  sum by (host_name, hw_gpu_index) (max by (host_name, hw_gpu_index, hw_gpu_nvidia_mig_instance_id) (hw_gpu_memory_limit_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"}))\n)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "total",
@@ -3268,7 +3267,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "avg(avg_over_time(hw_gpu_memory_utilization_ratio{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"}[$__interval:1m]))",
+                        "expr": "avg(avg_over_time((\n  max by (host_name, hw_gpu_index) (hw_gpu_memory_utilization_ratio{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})\n  or\n  (\n    sum by (host_name, hw_gpu_index) (max by (host_name, hw_gpu_index, hw_gpu_nvidia_mig_instance_id) (hw_gpu_memory_usage_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_gpu_memory_state=\"used\"}))\n    / sum by (host_name, hw_gpu_index) (max by (host_name, hw_gpu_index, hw_gpu_nvidia_mig_instance_id) (hw_gpu_memory_limit_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"}))\n    unless on (host_name, hw_gpu_index) (hw_gpu_memory_usage_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_gpu_memory_state=\"used\"} unless on (host_name, hw_gpu_index, hw_gpu_nvidia_mig_instance_id) hw_gpu_memory_limit_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})\n    unless on (host_name, hw_gpu_index) (hw_gpu_memory_limit_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"} unless on (host_name, hw_gpu_index, hw_gpu_nvidia_mig_instance_id) hw_gpu_memory_usage_bytes{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_gpu_memory_state=\"used\"})\n  )\n)[$__interval:1m]))",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "mean utilization",
@@ -3477,7 +3476,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max(avg_over_time(hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", sensor_location=\"gpu\"}[$__interval:1m]))",
+                        "expr": "max(avg_over_time(hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", sensor_location=\"gpu\"}[$__interval:1m]))",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "hottest",
@@ -3501,7 +3500,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "avg(avg_over_time(hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", sensor_location=\"gpu\"}[$__interval:1m]))",
+                        "expr": "avg(max by (host_name, hw_gpu_index) (avg_over_time(hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", sensor_location=\"gpu\"}[$__interval:1m])))",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "mean",
@@ -4152,7 +4151,7 @@
         "spec": {
           "id": 70,
           "title": "NVLink Ports Down",
-          "description": "Number of NVLink connections between a GPU and an NVSwitch that are down.\n\nA GPU with a link down keeps working but exchanges data with the others more slowly.",
+          "description": "Number of NVLink connections between a GPU and an NVSwitch that are down. A port in safe mode is counted in Warning instead.\n\nA GPU with a link down keeps working but exchanges data with the others more slowly.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4168,7 +4167,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(hw_network_up{connector_id=\"NvidiaDCGMExporter\", device_type=\"NVLink\", host_name=~\"$model_hosts\"} == 0)\nor vector(0)",
+                        "expr": "count((hw_network_up{connector_id=\"NvidiaDCGMExporter\", device_type=\"NVLink\", host_name=~\"$model_hosts\"} == 0) unless on (host_name, id) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"network\", device_type=\"NVLink\", host_name=~\"$model_hosts\", state=~\"degraded|predicted_failure\"} == 1))\nor vector(0)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Ports Down",
@@ -4332,7 +4331,7 @@
         "spec": {
           "id": 72,
           "title": "NVLink Traffic",
-          "description": "Data exchanged between GPUs over NVLink across the fleet, split between data sent and data received.\n\nEach point is the average of the time it covers, with at most 500 points across the chart: one every 15 minutes over a week, one every 2 minutes over a day.",
+          "description": "Data exchanged between GPUs over NVLink across the fleet, split between data sent and data received. Both directions is the total for the GPUs whose exporter does not split sent from received, which is the case with the stock dcgm-exporter counters.\n\nEach point is the average of the time it covers, with at most 500 points across the chart: one every 15 minutes over a week, one every 2 minutes over a day.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4348,7 +4347,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (direction) (rate(hw_gpu_io_bytes_total{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", interface=\"nvlink\"}[$__rate_interval]))",
+                        "expr": "label_replace(\n  sum by (direction) (rate(hw_gpu_io_bytes_total{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", interface=\"nvlink\"}[$__rate_interval])),\n  \"direction\", \"both directions\", \"direction\", \"\"\n)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "{{direction}}",
@@ -4476,6 +4475,21 @@
                         "id": "color",
                         "value": {
                           "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "both directions"
+                    },
+                    "properties": [
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "green",
                           "mode": "fixed"
                         }
                       }
@@ -6852,7 +6866,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(\n  sum by (site) (increase(hw_energy_joules_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"}[$__range]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_pue_ratio[$__range]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_electricity_cost[$__range]))\n) / 3600 / 1000",
+                        "expr": "sum(\n  sum by (site) (increase(max by (site, host_name, hw_gpu_index) (hw_energy_joules_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})[$__range:1m]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_pue_ratio[$__range]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_electricity_cost[$__range]))\n) / 3600 / 1000",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Energy",
@@ -6940,7 +6954,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(\n  sum by (site) (increase(hw_energy_joules_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"}[$__range]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_pue_ratio[$__range]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_carbon_intensity_grams[$__range]))\n) / 3600 / 1000 / 1000",
+                        "expr": "sum(\n  sum by (site) (increase(max by (site, host_name, hw_gpu_index) (hw_energy_joules_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})[$__range:1m]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_pue_ratio[$__range]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_carbon_intensity_grams[$__range]))\n) / 3600 / 1000 / 1000",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Energy",
@@ -7627,7 +7641,7 @@
         "spec": {
           "id": 88,
           "title": "GPUs Not Reporting",
-          "description": "Hosts where GPUs stopped reporting, or where the agent cannot read the GPU data. Hosts that report normally are not listed.\n\nExpected GPUs: GPUs the host reported during the last day.\n\nReporting GPUs: GPUs that report now.\n\nMissing GPUs: GPUs the host reported during the last day that report nothing now.\n\nConnector: state of the NVIDIA connector on the host. Failed means the agent cannot read the GPU data.\n\nExporter: whether the agent can reach the NVIDIA exporter on the host.\n\nN/A: the agent sends nothing for that host.",
+          "description": "Hosts where GPUs stopped reporting, or where the agent cannot read the GPU data. Hosts that report normally are not listed.\n\nExpected GPUs: GPUs the host reported during the last day.\n\nReporting GPUs: GPUs that report now.\n\nMissing GPUs: GPUs the host reported during the last day that report nothing now.\n\nConnector: state of the NVIDIA connector on the host. Failed means the agent cannot reach the NVIDIA exporter on the host, or cannot read its data.\n\nN/A: the agent sends nothing for that host.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -7643,7 +7657,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\n  count by (host_name) (\n    count by (host_name, id) (max_over_time(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}[1d]))\n    unless on (host_name, id)\n    (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"} == 1)\n  )\n  or (0 * count by (host_name) (count by (host_name, id) (max_over_time(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}[1d])))),\n  \"id\", \"$1\", \"host_name\", \"(.*)\"\n)",
+                        "expr": "label_replace(\n  count by (host_name) (\n    count by (host_name, hw_gpu_index) (max_over_time(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}[1d]))\n    unless on (host_name, hw_gpu_index)\n    (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"} == 1)\n  )\n  or (0 * count by (host_name) (count by (host_name, hw_gpu_index) (max_over_time(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}[1d])))),\n  \"id\", \"$1\", \"host_name\", \"(.*)\"\n)",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
@@ -7668,7 +7682,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\n  count by (host_name) (count by (host_name, id) (max_over_time(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}[1d]))),\n  \"id\", \"$1\", \"host_name\", \"(.*)\"\n)",
+                        "expr": "label_replace(\n  count by (host_name) (count by (host_name, hw_gpu_index) (max_over_time(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}[1d]))),\n  \"id\", \"$1\", \"host_name\", \"(.*)\"\n)",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
@@ -7718,32 +7732,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\n  min by (host_name) (metricshub_host_up{protocol=\"http\", host_name=~\"$model_hosts\"}),\n  \"id\", \"$1\", \"host_name\", \"(.*)\"\n)",
-                        "format": "table",
-                        "instant": true,
-                        "interval": "1m",
-                        "legendFormat": "__auto",
-                        "range": false
-                      },
-                      "labels": {
-                        "grafana.app/export-label": "prometheus-1"
-                      }
-                    },
-                    "refId": "Exporter",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "prometheus",
-                      "version": "v0",
-                      "spec": {
-                        "editorMode": "code",
-                        "exemplar": false,
-                        "expr": "label_replace(\n  count by (host_name) (max by (host_name, id) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}) == 1)\n  or (0 * count by (host_name) (count by (host_name, id) (max_over_time(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}[1d])))),\n  \"id\", \"$1\", \"host_name\", \"(.*)\"\n)",
+                        "expr": "label_replace(\n  count by (host_name) (max by (host_name, hw_gpu_index) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}) == 1)\n  or (0 * count by (host_name) (count by (host_name, hw_gpu_index) (max_over_time(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}[1d])))),\n  \"id\", \"$1\", \"host_name\", \"(.*)\"\n)",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
@@ -7793,15 +7782,6 @@
                             }
                           },
                           "fieldName": "Value #Connector"
-                        },
-                        {
-                          "config": {
-                            "id": "lower",
-                            "options": {
-                              "value": 1
-                            }
-                          },
-                          "fieldName": "Value #Exporter"
                         }
                       ],
                       "match": "any",
@@ -7819,18 +7799,15 @@
                         "Time 2": true,
                         "Time 3": true,
                         "Time 4": true,
-                        "Time 5": true,
                         "host_name 1": true,
                         "host_name 2": true,
                         "host_name 3": true,
-                        "host_name 4": true,
-                        "host_name 5": true
+                        "host_name 4": true
                       },
                       "includeByName": {},
                       "indexByName": {
                         "Value #Connector": 4,
                         "Value #Expected": 1,
-                        "Value #Exporter": 5,
                         "Value #Missing": 3,
                         "Value #Reporting": 2,
                         "id": 0
@@ -7838,7 +7815,6 @@
                       "renameByName": {
                         "Value #Connector": "Connector",
                         "Value #Expected": "Expected GPUs",
-                        "Value #Exporter": "Exporter",
                         "Value #Missing": "Missing GPUs",
                         "Value #Reporting": "Reporting GPUs",
                         "id": "Host"
@@ -8002,64 +7978,6 @@
                               "1": {
                                 "index": 1,
                                 "text": "Failed"
-                              }
-                            },
-                            "type": "value"
-                          }
-                        ]
-                      },
-                      {
-                        "id": "noValue",
-                        "value": "N/A"
-                      }
-                    ]
-                  },
-                  {
-                    "matcher": {
-                      "id": "byName",
-                      "options": "Exporter"
-                    },
-                    "properties": [
-                      {
-                        "id": "custom.cellOptions",
-                        "value": {
-                          "type": "color-background"
-                        }
-                      },
-                      {
-                        "id": "color",
-                        "value": {
-                          "mode": "thresholds"
-                        }
-                      },
-                      {
-                        "id": "thresholds",
-                        "value": {
-                          "mode": "absolute",
-                          "steps": [
-                            {
-                              "color": "red",
-                              "value": 0
-                            },
-                            {
-                              "color": "transparent",
-                              "value": 1
-                            }
-                          ]
-                        }
-                      },
-                      {
-                        "id": "mappings",
-                        "value": [
-                          {
-                            "options": {
-                              "0": {
-                                "index": 0,
-                                "text": "Down"
-                              },
-                              "1": {
-                                "index": 1,
-                                "text": "Up"
                               }
                             },
                             "type": "value"
@@ -8832,7 +8750,7 @@
         "spec": {
           "id": 92,
           "title": "Unhealthy NVLink and NVSwitch",
-          "description": "NVSwitch chips, their temperatures and the NVLink ports that are not OK right now. Healthy ones are not listed.\n\nDevice: the switch, or the port with the GPU and the GPU link at its other end.\n\nStatus: Link down when the port's link is down, otherwise Failed or Degraded as the device reports it. An NVSwitch temperature is Degraded at its lower limit and Failed at its upper limit.",
+          "description": "NVSwitch chips, their temperatures and the NVLink ports that are not OK right now. Healthy ones are not listed.\n\nDevice: the switch, or the port with the GPU and the GPU link at its other end.\n\nStatus: Link down when the port's link is down, Degraded when the port is in safe mode, otherwise Failed or Degraded as the device reports it. An NVSwitch temperature is Degraded at its lower limit and Failed at its upper limit.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -8848,7 +8766,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max by (host_name, id, name, hw_type) (\n  label_replace(hw_network_up{connector_id=\"NvidiaDCGMExporter\", device_type=\"NVLink\", host_name=~\"$model_hosts\"} == 0, \"hw_type\", \"network\", \"\", \"\") + 3\n  or 2 * (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=~\"other_device|temperature|network\", device_type=~\"NVSwitch|NVLink\", host_name=~\"$model_hosts\", state=\"failed\"} == 1)\n  or (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=~\"other_device|temperature|network\", device_type=~\"NVSwitch|NVLink\", host_name=~\"$model_hosts\", state=~\"degraded|predicted_failure\"} == 1)\n  or label_replace(\n    (max by (host_name, id, name) (hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", name=~\"NVSwitch.*\", host_name=~\"$model_hosts\"}) >= on (host_name, id) group_left () min by (host_name, id) (hw_temperature_limit_celsius{connector_id=\"NvidiaDCGMExporter\", name=~\"NVSwitch.*\", host_name=~\"$model_hosts\", limit_type=\"high.critical\"})) * 0 + 2\n    or (max by (host_name, id, name) (hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", name=~\"NVSwitch.*\", host_name=~\"$model_hosts\"}) >= on (host_name, id) group_left () min by (host_name, id) (hw_temperature_limit_celsius{connector_id=\"NvidiaDCGMExporter\", name=~\"NVSwitch.*\", host_name=~\"$model_hosts\", limit_type=\"high.degraded\"})) * 0 + 1,\n    \"hw_type\", \"temperature\", \"\", \"\"\n  )\n)",
+                        "expr": "max by (host_name, id, name, hw_type) (\n  label_replace((hw_network_up{connector_id=\"NvidiaDCGMExporter\", device_type=\"NVLink\", host_name=~\"$model_hosts\"} == 0) unless on (host_name, id) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"network\", device_type=\"NVLink\", host_name=~\"$model_hosts\", state=~\"degraded|predicted_failure\"} == 1), \"hw_type\", \"network\", \"\", \"\") + 3\n  or 2 * (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=~\"other_device|temperature|network\", device_type=~\"NVSwitch|NVLink\", host_name=~\"$model_hosts\", state=\"failed\"} == 1)\n  or (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=~\"other_device|temperature|network\", device_type=~\"NVSwitch|NVLink\", host_name=~\"$model_hosts\", state=~\"degraded|predicted_failure\"} == 1)\n  or label_replace(\n    (max by (host_name, id, name) (hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", name=~\"NVSwitch.*\", host_name=~\"$model_hosts\"}) >= on (host_name, id) group_left () min by (host_name, id) (hw_temperature_limit_celsius{connector_id=\"NvidiaDCGMExporter\", name=~\"NVSwitch.*\", host_name=~\"$model_hosts\", limit_type=\"high.critical\"})) * 0 + 2\n    or (max by (host_name, id, name) (hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", name=~\"NVSwitch.*\", host_name=~\"$model_hosts\"}) >= on (host_name, id) group_left () min by (host_name, id) (hw_temperature_limit_celsius{connector_id=\"NvidiaDCGMExporter\", name=~\"NVSwitch.*\", host_name=~\"$model_hosts\", limit_type=\"high.degraded\"})) * 0 + 1,\n    \"hw_type\", \"temperature\", \"\", \"\"\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
@@ -9069,7 +8987,7 @@
         "spec": {
           "id": 93,
           "title": "Not Reporting",
-          "description": "Number of GPUs the agent knows but that report nothing anymore, for example a card that fell off the bus.\n\nThe GPUs Not Reporting table lists them by host, with the state of the connector and the exporter.",
+          "description": "Number of GPUs the agent knows but that report nothing anymore, for example a card that fell off the bus.\n\nThe GPUs Not Reporting table lists them by host, with the state of the connector.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -9085,7 +9003,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(\n  max by (host_name, id) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}) == 0\n)\nor vector(0)",
+                        "expr": "count(\n  max by (host_name, hw_gpu_index) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"}) == 0\n)\nor vector(0)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Not Reporting",
