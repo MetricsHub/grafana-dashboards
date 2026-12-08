@@ -12,7 +12,7 @@ See which models handle the traffic, which servers keep requests waiting, and ho
 ## Prerequisites
 
 - **Grafana 13.0.1 or later.**
-- **MetricsHub.**
+- **MetricsHub Enterprise 3.9.09 or later**, with the vLLM connector (and NvidiaDCGMExporter for the GPU panels).
 - **vLLM 0.27.1 or later**, with its `/metrics` endpoint reachable from MetricsHub.
 - **Prometheus** receiving the MetricsHub metrics, with a Prometheus data source configured in Grafana.
 

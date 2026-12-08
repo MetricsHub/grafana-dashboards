@@ -3,7 +3,7 @@
   "kind": "Dashboard",
   "metadata": {
     "name": "mh-llm-inference-ov",
-    "generation": 28,
+    "generation": 29,
     "creationTimestamp": "2026-12-03T14:21:01Z",
     "labels": {},
     "annotations": {}
@@ -3443,7 +3443,7 @@
                   "links": [
                     {
                       "title": "Look at this model alone",
-                      "url": "d/mh-llm-inference-ov/llm-inference-overview-metricshub?var-model=${__data.fields[\"Model\"]}&${host_name:queryparam}&${api_input_price:queryparam}&${api_output_price:queryparam}&${__url_time_range}",
+                      "url": "d/mh-llm-inference-ov/llm-inference-overview-metricshub?var-model=${__data.fields[\"Model\"]}&${api_input_price:queryparam}&${api_output_price:queryparam}&${__url_time_range}",
                       "targetBlank": false
                     }
                   ]
