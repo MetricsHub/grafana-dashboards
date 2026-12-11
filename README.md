@@ -28,6 +28,10 @@ This dashboard shows the Red Hat OpenShift and OKD clusters monitored by the Met
 
   Otherwise, edit the hidden `console_domain` variable of the dashboard.
 
+# LLM Inference (MetricsHub)
+
+The **LLM Inference Overview** and **LLM Inference Server** dashboards show the inference servers monitored by the MetricsHub Enterprise **vLLM** connector. See [their README](src/dashboards/GenAI/README.md) for the setup, including how to link a server to its GPUs.
+
 # License
 
 The license is GNU Affero General Public License v3.0.

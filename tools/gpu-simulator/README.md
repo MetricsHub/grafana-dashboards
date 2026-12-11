@@ -32,6 +32,45 @@ docker compose up -d --build
 
 Five problems across 96 cards, about 5%, so the issue panels have something to say without the fleet reading as though it were on fire.
 
+## vLLM servers
+
+`fake-vllm.py` adds 13 fake vLLM servers on the same hosts, for the `vLLM` connector. Each answers `/metrics` like vLLM 0.34.0, with the series the connector reads. Each also answers `/health`, which the connector checks at each collection.
+
+```bash
+python fake-vllm.py --fleet --port 8001
+```
+
+That serves them on 8001 to 8013.
+
+The tokens of a server follow the load of its cards. The script takes that load from `fake-dcgm-exporter.py` at the same clock time, so tokens and power rise and fall together, as long as both run with the same host names and seeds.
+
+Every host runs one server on its eight cards, except `dev-nvidia-03`, which runs two servers on four cards each. On that host the tokens of a server cannot be set against the power of the whole host. So each resource lists the cards of its server in `gpuUuids`, with the UUIDs the fake dcgm-exporter gives the same cards.
+
+The resources are at the end of `metricshub-resources.yaml`. `python fake-vllm.py --resources --port 8001` prints them again after a change to the servers.
+
+The figures are plausible, not measured: tokens per second per card, cache hits, request times. The agent needs the `vLLM` connector, which needs MetricsHub 3.9.09.
+
+### Replay cases
+
+A healthy fleet never shows what the LLM Inference dashboards do with two engines, a shared card or a server that stops. `--cases` adds nine small servers for that, 20 ports above the first one:
+
+```bash
+python fake-vllm.py --fleet --cases --port 8001
+```
+
+That serves the fleet on 8001 to 8013 and the cases on 8021 to 8029. The cases take the first six cards of `dev-nvidia-13`, so its server of the fleet keeps the last two. Each case works at a low load of its own, which keeps it small beside the fleet. `python fake-vllm.py --resources --cases --port 8001` prints the resources of both.
+
+| Port | Case | What it does |
+| --- | --- | --- |
+| 8021 | `two-engines` | Two engines, equally busy, on cards 0 and 1. For 20 minutes of every half hour one request waits, and the engines take turns holding it every 3 minutes. The last 10 minutes have no queue |
+| 8022, 8023 | `shared-card-a`, `shared-card-b` | Two servers that both list card 2 |
+| 8024 | `model-change` | Serves `case-model-a` from the hour and `case-model-b` from the half hour, with its counters back at zero each time, on card 3 |
+| 8025 | `embedding` | Finishes two requests a second and never writes a token, on card 4 |
+| 8026 | `long-prefill` | One request every 20 minutes: 15 minutes reading its prompt with nothing finished, then its answer, on card 5 |
+| 8027 | `no-gpu-list` | No `gpuUuids`, and a page with no rejection counter |
+| 8028 | `unknown-uuid` | A `gpuUuids` that names a card that does not exist, and 7 corrupted requests counted once and none since |
+| 8029 | `queue-then-stop` | By the clock hour: starts with 3 requests waiting and keeps them 10 minutes, with one failed read after 2 minutes. Then 20 minutes with no queue, then down for 30 minutes |
+
 ## Fitting into an existing site
 
 The resources go inside an existing resource group, so the servers take its `site` and sit beside the others on every dashboard, under the same site metrics. Their data cannot be filtered out by site afterwards, and what reaches Prometheus stays there until it ages out.
