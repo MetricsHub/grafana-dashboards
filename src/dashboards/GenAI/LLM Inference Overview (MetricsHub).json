@@ -1522,7 +1522,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum (rate(gen_ai_server_first_token_time_seconds_total{gen_ai_request_model=~\"$model\"}[5m]))\n/ (sum (rate(gen_ai_server_requests_total{gen_ai_request_model=~\"$model\", gen_ai_request_state=\"first_output\"}[5m])) > 0)\nor (0 * sum (rate(gen_ai_server_requests_total{gen_ai_request_model=~\"$model\", gen_ai_request_state=\"first_output\"}[5m])) - 1)\nor (vector(0)/0)",
+                        "expr": "sum (rate(gen_ai_server_first_token_time_seconds_total{gen_ai_request_model=~\"$model\"}[5m]))\n/ (sum (rate(gen_ai_server_first_outputs_total{gen_ai_request_model=~\"$model\"}[5m])) > 0)\nor (0 * sum (rate(gen_ai_server_first_outputs_total{gen_ai_request_model=~\"$model\"}[5m])) - 1)\nor (vector(0)/0)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Time to First Token",
@@ -3081,7 +3081,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (gen_ai_request_model) (rate(gen_ai_server_first_token_time_seconds_total{gen_ai_request_model=~\"$model\"}[5m]))\n/ sum by (gen_ai_request_model) (rate(gen_ai_server_requests_total{gen_ai_request_model=~\"$model\", gen_ai_request_state=\"first_output\"}[5m]))",
+                        "expr": "sum by (gen_ai_request_model) (rate(gen_ai_server_first_token_time_seconds_total{gen_ai_request_model=~\"$model\"}[5m]))\n/ sum by (gen_ai_request_model) (rate(gen_ai_server_first_outputs_total{gen_ai_request_model=~\"$model\"}[5m]))",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
@@ -4058,7 +4058,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max by (key) (label_join((sum by (host_name, server_port, gen_ai_request_model) (rate(gen_ai_server_first_token_time_seconds_total{gen_ai_request_model=~\"$model\"}[5m]))\n/ sum by (host_name, server_port, gen_ai_request_model) (rate(gen_ai_server_requests_total{gen_ai_request_model=~\"$model\", gen_ai_request_state=\"first_output\"}[5m]))), \"key\", \"/\", \"host_name\", \"server_port\", \"gen_ai_request_model\"))",
+                        "expr": "max by (key) (label_join((sum by (host_name, server_port, gen_ai_request_model) (rate(gen_ai_server_first_token_time_seconds_total{gen_ai_request_model=~\"$model\"}[5m]))\n/ sum by (host_name, server_port, gen_ai_request_model) (rate(gen_ai_server_first_outputs_total{gen_ai_request_model=~\"$model\"}[5m]))), \"key\", \"/\", \"host_name\", \"server_port\", \"gen_ai_request_model\"))",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
@@ -5468,7 +5468,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (gen_ai_request_model) (rate(gen_ai_server_first_token_time_seconds_total{gen_ai_request_model=~\"$model\"}[$__rate_interval]))\n/ (sum by (gen_ai_request_model) (rate(gen_ai_server_requests_total{gen_ai_request_model=~\"$model\", gen_ai_request_state=\"first_output\"}[$__rate_interval])) > 0)",
+                        "expr": "sum by (gen_ai_request_model) (rate(gen_ai_server_first_token_time_seconds_total{gen_ai_request_model=~\"$model\"}[$__rate_interval]))\n/ (sum by (gen_ai_request_model) (rate(gen_ai_server_first_outputs_total{gen_ai_request_model=~\"$model\"}[$__rate_interval])) > 0)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "{{gen_ai_request_model}}",
@@ -6117,7 +6117,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sort_desc(topk(10, sum by (host_name, server_port) (rate(gen_ai_server_first_token_time_seconds_total{gen_ai_request_model=~\"$model\"}[5m]))\n/ (sum by (host_name, server_port) (rate(gen_ai_server_requests_total{gen_ai_request_model=~\"$model\", gen_ai_request_state=\"first_output\"}[5m])) > 0)))",
+                        "expr": "sort_desc(topk(10, sum by (host_name, server_port) (rate(gen_ai_server_first_token_time_seconds_total{gen_ai_request_model=~\"$model\"}[5m]))\n/ (sum by (host_name, server_port) (rate(gen_ai_server_first_outputs_total{gen_ai_request_model=~\"$model\"}[5m])) > 0)))",
                         "instant": true,
                         "interval": "1m",
                         "legendFormat": "{{host_name}}:{{server_port}}",

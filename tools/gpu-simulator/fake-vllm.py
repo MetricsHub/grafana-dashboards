@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fake vLLM servers for the simulated GPU fleet. Standard library only.
 
-Each server answers /metrics like the OpenAI-compatible server of vLLM 0.34.0, with the series the MetricsHub vLLM connector reads: tokens, finished requests, time per phase, time to first token, running and waiting requests, KV cache and admission rejections.
+Each server answers /metrics like the OpenAI-compatible server of vLLM 0.34.0, with the series the MetricsHub vLLM connector reads: tokens, finished requests, time per phase, time to first token, running and waiting requests, KV cache and admission rejections. It answers /health too, which the connector checks at each collection. A server that is stopped or that fails a read answers /health as it answers /metrics.
 
 A server runs on some cards of one simulated host. Its load is the load of those cards, taken from fake-dcgm-exporter.py at the same clock time, so its tokens rise and fall with the power the fake dcgm-exporter reports for the same cards.
 
@@ -395,7 +395,8 @@ def make_handler(server):
 
         def do_GET(self):
             # A vLLM server answers 404 on /, and so does this one.
-            if self.path.split("?")[0] != "/metrics":
+            path = self.path.split("?")[0]
+            if path not in ("/metrics", "/health"):
                 self.send_error(404)
                 return
             status = server.status(time.time())
@@ -405,6 +406,12 @@ def make_handler(server):
                 return
             if status == "error":
                 self.send_error(503)
+                return
+            if path == "/health":
+                # 200 with an empty body, as vLLM answers. The MetricsHub vLLM connector checks it at each collection.
+                self.send_response(200)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
                 return
             time.sleep(random.uniform(0.004, 0.02))
             body = server.render().encode()

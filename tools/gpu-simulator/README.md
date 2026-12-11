@@ -34,7 +34,7 @@ Five problems across 96 cards, about 5%, so the issue panels have something to s
 
 ## vLLM servers
 
-`fake-vllm.py` adds 13 fake vLLM servers on the same hosts, for the `vLLM` connector. Each answers `/metrics` like vLLM 0.34.0, with the series the connector reads.
+`fake-vllm.py` adds 13 fake vLLM servers on the same hosts, for the `vLLM` connector. Each answers `/metrics` like vLLM 0.34.0, with the series the connector reads. Each also answers `/health`, which the connector checks at each collection.
 
 ```bash
 python fake-vllm.py --fleet --port 8001

@@ -2050,7 +2050,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum (rate(gen_ai_server_first_token_time_seconds_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\"}[5m]))\n/ (sum (rate(gen_ai_server_requests_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\", gen_ai_request_state=\"first_output\"}[5m])) > 0)\nor (0 * sum (rate(gen_ai_server_requests_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\", gen_ai_request_state=\"first_output\"}[5m])) - 1)\nor (vector(0)/0)",
+                        "expr": "sum (rate(gen_ai_server_first_token_time_seconds_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\"}[5m]))\n/ (sum (rate(gen_ai_server_first_outputs_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\"}[5m])) > 0)\nor (0 * sum (rate(gen_ai_server_first_outputs_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\"}[5m])) - 1)\nor (vector(0)/0)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Time to First Token",
@@ -3035,7 +3035,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum (rate(gen_ai_server_first_token_time_seconds_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\"}[$__rate_interval]))\n/ (sum (rate(gen_ai_server_requests_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\", gen_ai_request_state=\"first_output\"}[$__rate_interval])) > 0)",
+                        "expr": "sum (rate(gen_ai_server_first_token_time_seconds_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\"}[$__rate_interval]))\n/ (sum (rate(gen_ai_server_first_outputs_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\"}[$__rate_interval])) > 0)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Time to first token",
@@ -6347,7 +6347,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (gen_ai_server_engine) (rate(gen_ai_server_first_token_time_seconds_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\"}[5m]))\n/ sum by (gen_ai_server_engine) (rate(gen_ai_server_requests_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\", gen_ai_request_state=\"first_output\"}[5m]))",
+                        "expr": "sum by (gen_ai_server_engine) (rate(gen_ai_server_first_token_time_seconds_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\"}[5m]))\n/ sum by (gen_ai_server_engine) (rate(gen_ai_server_first_outputs_total{host_name=\"$host_name\", server_port=\"$server_port\", gen_ai_server_engine=~\"$engine\"}[5m]))",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
