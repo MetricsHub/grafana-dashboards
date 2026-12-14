@@ -3,7 +3,7 @@
   "kind": "Dashboard",
   "metadata": {
     "name": "mh-nvidia-gpu",
-    "generation": 41,
+    "generation": 42,
     "creationTimestamp": "2026-11-20T14:39:34Z",
     "labels": {},
     "annotations": {}
@@ -3963,7 +3963,7 @@
         "spec": {
           "id": 34,
           "title": "Energy Cost",
-          "description": "Cost of the electricity the selected GPUs used over the selected period, at the site's electricity price, including the cooling and power losses the site's PUE accounts for.\n\nNo price: no electricity price is configured for the site.",
+          "description": "Cost of the electricity the selected GPUs used over the selected period, at the site's electricity price, including the cooling and power losses the site's PUE accounts for.\n\nThe cost is unavailable if the site has no PUE readings or no electricity price readings during the period.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -3980,10 +3980,10 @@
                         "editorMode": "code",
                         "exemplar": false,
                         "expr": "sum(\n  sum by (site) (increase(hw_energy_joules_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=\"$host_name\", hw_gpu_index=~\"$gpu\"}[$__range]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_pue_ratio[$__range]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_electricity_cost[$__range]))\n) / 3600 / 1000",
-                        "instant": false,
+                        "instant": true,
                         "interval": "1m",
                         "legendFormat": "Energy",
-                        "range": true
+                        "range": false
                       },
                       "labels": {
                         "grafana.app/export-label": "prometheus-1"
@@ -4039,7 +4039,7 @@
                     "mode": "fixed",
                     "fixedColor": "light-blue"
                   },
-                  "noValue": "No price"
+                  "noValue": "Not reported"
                 },
                 "overrides": []
               }
