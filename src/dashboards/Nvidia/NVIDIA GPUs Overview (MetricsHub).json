@@ -3,7 +3,7 @@
   "kind": "Dashboard",
   "metadata": {
     "name": "mh-nvidia-gpus-ov",
-    "generation": 82,
+    "generation": 88,
     "creationTimestamp": "2026-11-17T15:49:58Z",
     "labels": {},
     "annotations": {}
@@ -1477,7 +1477,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(\n  sum by (host_name, id) (\n    increase(hw_gpu_throttle_time_seconds_total{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_gpu_throttle_reason=~\"hardware-thermal|software-thermal|hardware-power-brake\"}[$__range])\n  ) > 0\n)\nor vector(0)",
+                        "expr": "count(\n  max by (host_name, hw_gpu_index) (\n    increase(max by (host_name, hw_gpu_index, hw_gpu_throttle_reason) (hw_gpu_throttle_time_seconds_total{connector_id=\"NvidiaDCGMExporter\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_gpu_throttle_reason=~\"hardware-thermal|software-thermal|hardware-power-brake\"})[$__range:1m])\n  ) > 0\n)\nor vector(0)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Throttled",
@@ -4666,7 +4666,7 @@
         "spec": {
           "id": 74,
           "title": "Interconnect Errors",
-          "description": "Error rate on the NVLink and PCIe connections, by type of error.\n\nOccasional errors that the hardware corrects are normal. A rising trend points to a failing link, port or GPU.\n\nEach point is the average of the time it covers, with at most 500 points across the chart: one every 15 minutes over a week, one every 2 minutes over a day.",
+          "description": "Error rate on the NVLink and PCIe connections, by type of error. A GPU in MIG mode counts once, with the highest rate reported by its instances.\n\nOccasional errors that the hardware corrects are normal. A rising trend points to a failing link, port or GPU.\n\nEach point is the average of the time it covers, with at most 500 points across the chart: one every 15 minutes over a week, one every 2 minutes over a day.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4682,7 +4682,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (hw_error_type) (rate(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=~\"nvlink-.*|pcie-.*\"}[$__rate_interval]))",
+                        "expr": "sum by (hw_error_type) (max by (host_name, hw_gpu_index, hw_error_type) (sum by (host_name, hw_gpu_index, hw_error_type, hw_gpu_nvidia_mig_instance_id) (rate(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=~\"nvlink-.*|pcie-.*\"}[$__rate_interval]))))",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "gpu {{hw_error_type}}",
@@ -5351,7 +5351,7 @@
         "spec": {
           "id": 76,
           "title": "ECC Errors",
-          "description": "Rate of memory errors detected on the GPUs, split between corrected and uncorrected.\n\nCorrected errors are fixed by the GPU and are routine in small numbers. Uncorrected errors can crash a job and mean the memory needs attention.",
+          "description": "Rate of memory errors detected on the GPUs, split between corrected and uncorrected. A GPU in MIG mode counts once, with the highest rate reported by its instances.\n\nCorrected errors are fixed by the GPU and are routine in small numbers. Uncorrected errors can crash a job and mean the memory needs attention.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -5367,7 +5367,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (hw_error_type) (rate(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=~\"ecc-memory-.*\"}[$__rate_interval]))",
+                        "expr": "sum by (hw_error_type) (max by (host_name, hw_gpu_index, hw_error_type) (sum by (host_name, hw_gpu_index, hw_error_type, hw_gpu_nvidia_mig_instance_id) (rate(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=~\"ecc-memory-.*\"}[$__rate_interval]))))",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "{{hw_error_type}}",
@@ -5525,7 +5525,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (rate(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=\"xid\"}[$__rate_interval])) * 60",
+                        "expr": "sum by (host_name) (rate(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=\"xid\"}[$__rate_interval])) * 60",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "{{host_name}}",
@@ -5652,7 +5652,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (hw_gpu_throttle_reason) (clamp_max(rate(hw_gpu_throttle_time_seconds_total{connector_id=\"NvidiaDCGMExporter\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"}[$__rate_interval]), 1))",
+                        "expr": "sum by (hw_gpu_throttle_reason) (clamp_max(max by (host_name, hw_gpu_index, hw_gpu_throttle_reason) (sum by (host_name, hw_gpu_index, hw_gpu_throttle_reason, hw_gpu_nvidia_mig_instance_id) (rate(hw_gpu_throttle_time_seconds_total{connector_id=\"NvidiaDCGMExporter\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"}[$__rate_interval]))), 1))",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "{{hw_gpu_throttle_reason}}",
@@ -6580,7 +6580,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max(hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", sensor_location=\"gpu-memory\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})",
+                        "expr": "max(hw_temperature_celsius{connector_id=\"NvidiaDCGMExporter\", sensor_location=\"gpu-memory\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})",
                         "instant": true,
                         "interval": "1m",
                         "legendFormat": "Hottest GPU Memory",
@@ -6850,7 +6850,7 @@
         "spec": {
           "id": 83,
           "title": "Energy Cost",
-          "description": "Cost of the electricity used by the GPUs over the selected period, at each site's electricity price, including the cooling and power losses the site's PUE accounts for.\n\nGPUs at a site with no electricity price configured are left out.",
+          "description": "Cost of the electricity used by the GPUs over the selected period, at each site's electricity price, including the cooling and power losses the site's PUE accounts for.\n\nSites with no PUE readings or no electricity price readings during the period are excluded.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -6867,10 +6867,10 @@
                         "editorMode": "code",
                         "exemplar": false,
                         "expr": "sum(\n  sum by (site) (increase(max by (site, host_name, hw_gpu_index) (hw_energy_joules_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})[$__range:1m]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_pue_ratio[$__range]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_electricity_cost[$__range]))\n) / 3600 / 1000",
-                        "instant": false,
+                        "instant": true,
                         "interval": "1m",
                         "legendFormat": "Energy",
-                        "range": true
+                        "range": false
                       },
                       "labels": {
                         "grafana.app/export-label": "prometheus-1"
@@ -6937,8 +6937,8 @@
         "kind": "Panel",
         "spec": {
           "id": 84,
-          "title": "CO₂ Emissions",
-          "description": "Carbon emitted to power the GPUs over the selected period, from each site's live carbon intensity, including the cooling and power losses the site's PUE accounts for.\n\nGPUs at a site with no carbon intensity configured are left out.",
+          "title": "Estimated CO₂ Emissions",
+          "description": "For each site, this estimate multiplies total GPU energy by the site's average power usage effectiveness (PUE) and average carbon intensity over the selected period.\n\nThe estimate can be too low if most energy use coincides with high carbon intensity, or too high if it coincides with low carbon intensity.\n\nSites with no PUE readings or no carbon intensity readings during the period are excluded. If no site has both, the panel shows no data.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -6955,10 +6955,10 @@
                         "editorMode": "code",
                         "exemplar": false,
                         "expr": "sum(\n  sum by (site) (increase(max by (site, host_name, hw_gpu_index) (hw_energy_joules_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\"})[$__range:1m]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_pue_ratio[$__range]))\n  * on (site) group_left () avg by (site) (avg_over_time(hw_site_carbon_intensity_grams[$__range]))\n) / 3600 / 1000 / 1000",
-                        "instant": false,
+                        "instant": true,
                         "interval": "1m",
                         "legendFormat": "Energy",
-                        "range": true
+                        "range": false
                       },
                       "labels": {
                         "grafana.app/export-label": "prometheus-1"
@@ -7156,7 +7156,7 @@
         "spec": {
           "id": 87,
           "title": "GPU Errors",
-          "description": "GPUs that reported errors during the selected period, most serious first. GPUs without errors are not listed.\n\nECC Uncorrected: memory errors the GPU could not correct. They can crash a job, and a GPU that keeps reporting them needs attention.\n\nECC Corrected: memory errors the GPU corrected. A few are routine. A rising count points to failing memory.\n\nXID: faults reported by the NVIDIA driver. Most are a crashed job, some point to a failing GPU.\n\nNVLink: transmission errors on the GPU's NVLink connections.\n\nPCIe: transmission errors on the GPU's PCIe connection.",
+          "description": "GPUs that reported errors during the selected period, most serious first. GPUs without errors are not listed. A GPU in MIG mode is listed once. Its XID count adds up its instances, and its other counts are those of the whole GPU.\n\nECC Uncorrected: memory errors the GPU could not correct. They can crash a job, and a GPU that keeps reporting them needs attention.\n\nECC Corrected: memory errors the GPU corrected. A few are routine. A rising count points to failing memory.\n\nXID: faults reported by the NVIDIA driver. Most are a crashed job, some point to a failing GPU.\n\nNVLink: transmission errors on the GPU's NVLink connections.\n\nPCIe: transmission errors on the GPU's PCIe connection.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -7172,7 +7172,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\n  sum by (host_name, hw_gpu_index, hw_gpu_model, id) (increase(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=\"ecc-memory-uncorrected\"}[$__range]))\n  or (0 * max by (host_name, hw_gpu_index, hw_gpu_model, id) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})),\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
+                        "expr": "label_join(\n  sum by (host_name, hw_gpu_index, hw_gpu_model) (increase(max by (host_name, hw_gpu_index, hw_gpu_model, hw_error_type) (hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=\"ecc-memory-uncorrected\"})[$__range:1m]))\n  or (0 * max by (host_name, hw_gpu_index, hw_gpu_model) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})),\n  \"id\", \"/\", \"host_name\", \"hw_gpu_index\", \"hw_gpu_model\"\n)",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
@@ -7197,7 +7197,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\n  sum by (host_name, hw_gpu_index, hw_gpu_model, id) (increase(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=\"ecc-memory-corrected\"}[$__range]))\n  or (0 * max by (host_name, hw_gpu_index, hw_gpu_model, id) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})),\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
+                        "expr": "label_join(\n  sum by (host_name, hw_gpu_index, hw_gpu_model) (increase(max by (host_name, hw_gpu_index, hw_gpu_model, hw_error_type) (hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=\"ecc-memory-corrected\"})[$__range:1m]))\n  or (0 * max by (host_name, hw_gpu_index, hw_gpu_model) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})),\n  \"id\", \"/\", \"host_name\", \"hw_gpu_index\", \"hw_gpu_model\"\n)",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
@@ -7222,7 +7222,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\n  sum by (host_name, hw_gpu_index, hw_gpu_model, id) (increase(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=\"xid\"}[$__range]))\n  or (0 * max by (host_name, hw_gpu_index, hw_gpu_model, id) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})),\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
+                        "expr": "label_join(\n  sum by (host_name, hw_gpu_index, hw_gpu_model) (increase(max by (host_name, hw_gpu_index, hw_gpu_model, hw_gpu_nvidia_mig_instance_id) (hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=\"xid\"})[$__range:1m]))\n  or (0 * max by (host_name, hw_gpu_index, hw_gpu_model) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})),\n  \"id\", \"/\", \"host_name\", \"hw_gpu_index\", \"hw_gpu_model\"\n)",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
@@ -7247,7 +7247,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\n  sum by (host_name, hw_gpu_index, hw_gpu_model, id) (increase(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=~\"nvlink-.*\"}[$__range]))\n  or (0 * max by (host_name, hw_gpu_index, hw_gpu_model, id) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})),\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
+                        "expr": "label_join(\n  sum by (host_name, hw_gpu_index, hw_gpu_model) (increase(max by (host_name, hw_gpu_index, hw_gpu_model, hw_error_type) (hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=~\"nvlink-.*\"})[$__range:1m]))\n  or (0 * max by (host_name, hw_gpu_index, hw_gpu_model) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})),\n  \"id\", \"/\", \"host_name\", \"hw_gpu_index\", \"hw_gpu_model\"\n)",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
@@ -7272,7 +7272,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\n  sum by (host_name, hw_gpu_index, hw_gpu_model, id) (increase(hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=~\"pcie-.*\"}[$__range]))\n  or (0 * max by (host_name, hw_gpu_index, hw_gpu_model, id) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", hw_gpu_nvidia_mig_instance_id=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})),\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
+                        "expr": "label_join(\n  sum by (host_name, hw_gpu_index, hw_gpu_model) (increase(max by (host_name, hw_gpu_index, hw_gpu_model, hw_error_type) (hw_errors_total{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", hw_error_type=~\"pcie-.*\"})[$__range:1m]))\n  or (0 * max by (host_name, hw_gpu_index, hw_gpu_model) (hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"present\"})),\n  \"id\", \"/\", \"host_name\", \"hw_gpu_index\", \"hw_gpu_model\"\n)",
                         "format": "table",
                         "instant": true,
                         "interval": "1m",
