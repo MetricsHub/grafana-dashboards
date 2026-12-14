@@ -42,7 +42,9 @@ python fake-vllm.py --fleet --port 8001
 
 That serves them on 8001 to 8013.
 
-The tokens of a server follow the load of its cards. The script takes that load from `fake-dcgm-exporter.py` at the same clock time, so tokens and power rise and fall together, as long as both run with the same host names and seeds.
+The tokens of a server follow the load of its cards. The script takes that load from `fake-dcgm-exporter.py` at the same clock time, so tokens and power rise and fall together, as long as both run the same hosts. `fake-vllm.py` takes the generation, profile, seed and faults of a host from the fleet, so a fake dcgm-exporter started alone needs the same ones on its command line.
+
+A server runs at the pace of its slowest card, as a model split over several cards does. On `dev-nvidia-04` card 2 throttles on temperature and keeps 74% of its clock, so its server answers later than the other H100 servers, queues requests and refuses some. Its first token comes about twice as late, and the time between outputs is about half as long again.
 
 Every host runs one server on its eight cards, except `dev-nvidia-03`, which runs two servers on four cards each. On that host the tokens of a server cannot be set against the power of the whole host. So each resource lists the cards of its server in `gpuUuids`, with the UUIDs the fake dcgm-exporter gives the same cards.
 

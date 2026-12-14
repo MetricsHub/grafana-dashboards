@@ -3,7 +3,7 @@
 
 Each server answers /metrics like the OpenAI-compatible server of vLLM 0.34.0, with the series the MetricsHub vLLM connector reads: tokens, finished requests, time per phase, time to first token, running and waiting requests, KV cache and admission rejections. It answers /health too, which the connector checks at each collection. A server that is stopped or that fails a read answers /health as it answers /metrics.
 
-A server runs on some cards of one simulated host. Its load is the load of those cards, taken from fake-dcgm-exporter.py at the same clock time, so its tokens rise and fall with the power the fake dcgm-exporter reports for the same cards.
+A server runs on some cards of one simulated host. Its load is the load of those cards, taken from fake-dcgm-exporter.py at the same clock time, so its tokens rise and fall with the power the fake dcgm-exporter reports for the same cards. A server whose card has a thermal fault in the fake dcgm-exporter runs at the clock of that card, so it queues more and answers later.
 
   python fake-vllm.py --fleet --port 8001              serve every server of the fleet, on consecutive ports
   python fake-vllm.py --fleet --cases --port 8001      the same, plus the replay cases of the LLM Inference dashboards, 20 ports higher
@@ -120,6 +120,15 @@ class FakeServer:
         loads = [SIM.load_at(self.profile, t, SIM.card_seed(self.host, str(card), self.seed)) for card in self.cards]
         return sum(loads) / len(loads)
 
+    def speed(self):
+        """1, or the clock share of a card of this server that has a thermal fault. A model split over several cards waits for the slowest one at every layer, so that card sets the pace of the whole server."""
+        faults = next((entry[5] for entry in SIM.FLEET if entry[0] == self.host), {})
+        return SIM.THERMAL_CLOCK if any(faults.get(str(card)) == "thermal" for card in self.cards) else 1.0
+
+    def busy(self, t):
+        """The load of the cards as a share of what the server can do at its pace. Above 1 when it is too slow for the requests it gets."""
+        return self.load(t) / self.speed()
+
     def model_now(self, t):
         """The model the server serves at this moment."""
         return self.model
@@ -131,25 +140,35 @@ class FakeServer:
     def running(self, engine, t, load):
         return round(load * self.size() * 6 / len(self.engines))
 
+    def requests_per_second(self, load):
+        """The requests the server finishes in a second. A slow server writes what it is asked for until it is full, and no more."""
+        return CARD[self.gen]["out"] * self.size() * min(load, 1.0) * self.speed() / self.output_per_request
+
+    def queue_time(self, load):
+        """The seconds a request waits before the server takes it. The queue is short until the server is nearly full."""
+        return 0.004 + 6.0 * max(0.0, load - 0.8) ** 2
+
     def waiting(self, engine, t, load):
-        return round(max(0.0, load - 0.88) * self.size() * 40 / len(self.engines))
+        """The requests that arrive while one of them waits, so the gauge agrees with the queue time the counters carry."""
+        return round(self.requests_per_second(load) * self.queue_time(load) / len(self.engines))
 
     def add(self, key, amount):
         self.acc[key] = self.acc.get(key, 0.0) + amount
 
     def tick(self, dt, t):
         """Advance the counters by dt seconds of work at the load of this moment."""
-        load = self.load(t)
-        output = CARD[self.gen]["out"] * self.size() * load * dt
+        speed = self.speed()
+        load = self.busy(t)
+        requests = self.requests_per_second(load) * dt
+        output = requests * self.output_per_request
         prompt = output * self.input_per_output
         cached = prompt * self.cache_share
-        requests = output / self.output_per_request
-        # Time per request. The queue is short until the server is nearly full, prefill follows the prompt tokens that were not cached, and decoding slows down as the batch grows.
-        queue_s = 0.004 + 6.0 * max(0.0, load - 0.8) ** 2
-        prefill_s = 0.08 + (prompt - cached) / max(requests, 1e-9) / 6000.0
-        decode_s = self.output_per_request / (62.0 * (1.15 - 0.4 * load))
+        # Time per request. Prefill follows the prompt tokens that were not cached, and decoding slows down as the batch grows. Both also follow the pace of the server.
+        queue_s = self.queue_time(load)
+        prefill_s = (0.08 + (prompt - cached) / max(requests, 1e-9) / 6000.0) / speed
+        decode_s = self.output_per_request / (62.0 * (1.15 - 0.4 * min(load, 1.0)) * speed)
         # The wait for the first token, as vLLM measures it from the arrival of a request: the time its front end takes before the queue, then the queue, then prefill.
-        first_token_s = 0.05 + 0.1 * load + queue_s + prefill_s
+        first_token_s = 0.05 + 0.1 * min(load, 1.0) + queue_s + prefill_s
         # A full server refuses some requests and preempts some others.
         refused = requests * 0.015 if load > 0.93 else 0.0
         preempted = requests * 0.003 if load > 0.9 else 0.0
@@ -167,7 +186,7 @@ class FakeServer:
 
     def render(self):
         t = time.time()
-        load = self.load(t)
+        load = self.busy(t)
         model = self.model_now(t)
         with self.lock:
             acc = dict(self.acc)
