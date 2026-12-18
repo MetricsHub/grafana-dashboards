@@ -97,7 +97,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "topk by (agent_host_name) (\r\n  1,\r\n  last_over_time(timestamp(metricshub_agent_info)[6h:])\r\n)",
+                        "expr": "topk by (agent_host_name) ( 1, last_over_time(timestamp(metricshub_agent_info)[6h:]) )",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -410,7 +410,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (storage_io_direction) (rate(storage_io_bytes_total{storage_type=\"storage_system\", storage_io_direction=~\"read|write\"}[5m]))",
+                        "expr": "sum by (storage_io_direction) (\n  rate(\n    storage_io_bytes_total{storage_type=\"storage_system\", storage_io_direction=~\"read|write\"}[5m]\n  )\n)",
                         "instant": false,
                         "legendFormat": "{{storage_io_direction}}",
                         "range": true
@@ -582,7 +582,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (storage_io_direction) (rate(storage_operations_total{storage_type=\"storage_system\", storage_io_direction=~\"read|write\"}[5m]))",
+                        "expr": "sum by (storage_io_direction) (\n  rate(\n    storage_operations_total{storage_type=\"storage_system\", storage_io_direction=~\"read|write\"}[5m]\n  )\n)",
                         "instant": false,
                         "legendFormat": "{{storage_io_direction}}",
                         "range": true
@@ -1065,7 +1065,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "topk(5,\r\n  sum by (host_name) (rate(storage_io_bytes_total{storage_type=\"storage_system\"}[5m]))\r\n)",
+                        "expr": "topk(5, sum by (host_name) (rate(storage_io_bytes_total{storage_type=\"storage_system\"}[5m])) )",
                         "instant": true,
                         "legendFormat": "{{host_name}}",
                         "range": false
@@ -1241,7 +1241,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (vendor) (storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"free\"})",
+                        "expr": "sum by (vendor) (\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"free\"}\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -1266,7 +1266,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (vendor) (\r\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"used\"}\r\n)",
+                        "expr": "sum by (vendor) (\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"used\"}\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -1291,7 +1291,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (vendor) (\r\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"used\"}\r\n)\r\n/\r\nsum by (vendor) (\r\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=~\"used|free\"}\r\n)",
+                        "expr": "sum by (vendor) (\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"used\"}\n)\n/\nsum by (vendor) (\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=~\"used|free\"}\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -1711,7 +1711,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  count(ALERTS{alertstate=\"firing\", severity=\"critical\", alertname=~\"MetricsHub-Storage-.*\"})\r\n  or vector(0)\r\n)\r\n+ on()\r\n(\r\n  sum(hw_status{state=\"failed\", host_name=~\"$host_name\"} == 1)\r\n  or vector(0)\r\n)",
+                        "expr": "(\n  count(ALERTS{alertstate=\"firing\", severity=\"critical\", alertname=~\"MetricsHub-Storage-.*\"}) or vector(0)\n) + on() ( sum(hw_status{state=\"failed\", host_name=~\"$host_name\"} == 1) or vector(0) )",
                         "instant": false,
                         "interval": "",
                         "legendFormat": "Critical Alerts",
@@ -1805,7 +1805,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  count(ALERTS{alertstate=\"firing\",severity=\"warning\", alertname=~\"MetricsHub-Storage-.*\"})\r\n  or vector(0)\r\n)\r\n+ on()\r\n(\r\n  sum(\r\n    max by (host_name, hw_type, id) (\r\n      hw_status{state=~\"degraded|predicted_failure\", host_name=~\"$host_name\"} == 1\r\n    )\r\n  )\r\n  or vector(0)\r\n)",
+                        "expr": "(\n  count(ALERTS{alertstate=\"firing\",severity=\"warning\", alertname=~\"MetricsHub-Storage-.*\"}) or vector(0)\n)\n+ on()\n(\n  sum(\n    max by (host_name, hw_type, id) (\n      hw_status{state=~\"degraded|predicted_failure\", host_name=~\"$host_name\"} == 1\n    )\n  ) or vector(0)\n)",
                         "instant": false,
                         "interval": "",
                         "legendFormat": "Warning Alerts",
@@ -1989,7 +1989,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(count by (host_name) (metricshub_host_up{host_name=~\"$host_name\"} == 0)) \r\nor \r\n(count by (host_name) (metricshub_host_up{host_name=~\"$host_name\"}) * 0)",
+                        "expr": "(count by (host_name) (metricshub_host_up{host_name=~\"$host_name\"} == 0))\nor\n(count by (host_name) (metricshub_host_up{host_name=~\"$host_name\"}) * 0)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2014,7 +2014,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  count(ALERTS{alertstate=\"firing\",severity=\"critical\", alertname=~\"MetricsHub-Storage-.*\"}) by (host_name)\r\n  or\r\n  (0 * count by (host_name) (storage_limit_bytes))\r\n)\r\n+\r\non(host_name)\r\n(\r\n  sum by (host_name) (hw_status{state=\"failed\", host_name=~\"$host_name\"} == 1)\r\n  or\r\n  (0 * count by (host_name) (storage_limit_bytes))\r\n)",
+                        "expr": "(\n  count(\n    ALERTS{alertstate=\"firing\",severity=\"critical\", alertname=~\"MetricsHub-Storage-.*\"}\n  ) by (host_name) or (0 * count by (host_name) (storage_limit_bytes))\n)\n+ on(host_name)\n(\n  sum by (host_name) (hw_status{state=\"failed\", host_name=~\"$host_name\"} == 1)\n  or\n  (0 * count by (host_name) (storage_limit_bytes))\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2039,7 +2039,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  count(ALERTS{alertstate=\"firing\", severity=\"warning\", alertname=~\"MetricsHub-Storage-.*\"}) by (host_name)\r\n  or\r\n  (0 * count by (host_name) (storage_limit_bytes))\r\n)\r\n+\r\non(host_name)\r\n(\r\n  sum by (host_name) (\r\n    max by (host_name, hw_type, id) (\r\n      hw_status{state=~\"degraded|predicted_failure\", host_name=~\"$host_name\"} == 1\r\n    )\r\n  )\r\n  or\r\n  (0 * count by (host_name) (storage_limit_bytes))\r\n)",
+                        "expr": "(\n  count(\n    ALERTS{alertstate=\"firing\", severity=\"warning\", alertname=~\"MetricsHub-Storage-.*\"}\n  ) by (host_name) or (0 * count by (host_name) (storage_limit_bytes))\n)\n+ on(host_name)\n(\n  sum by (host_name) (\n    max by (host_name, hw_type, id) (\n      hw_status{state=~\"degraded|predicted_failure\", host_name=~\"$host_name\"} == 1\n    )\n  ) or (0 * count by (host_name) (storage_limit_bytes))\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2089,7 +2089,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(count by (host_name) (metricshub_connector_status{host_name=~\"$host_name\", state=\"failed\"} == 1))\r\nor\r\n(count by (host_name) (metricshub_host_up{host_name=~\"$host_name\"}) * 0)",
+                        "expr": "(count by (host_name) (metricshub_connector_status{host_name=~\"$host_name\", state=\"failed\"} == 1))\nor\n(count by (host_name) (metricshub_host_up{host_name=~\"$host_name\"}) * 0)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2596,7 +2596,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(\r\n  group by (host_name) (\r\n    (metricshub_host_up{host_name=~\"$host_name\"} == 0) or\r\n    (metricshub_connector_status{host_name=~\"$host_name\", state=\"failed\"} == 1) or\r\n    (ALERTS{alertstate=\"firing\", severity=\"critical\", alertname=~\"MetricsHub-Storage-.*\"}) or\r\n    (ALERTS{alertstate=\"firing\", severity=\"warning\", alertname=~\"MetricsHub-Storage-.*\"}) or\r\n    (hw_status{state=~\"failed|degraded|predicted_failure\", host_name=~\"$host_name\"} == 1)\r\n  )\r\n)",
+                        "expr": "count(\n  group by (host_name) (\n    (metricshub_host_up{host_name=~\"$host_name\"} == 0)\n    or\n    (metricshub_connector_status{host_name=~\"$host_name\", state=\"failed\"} == 1)\n    or\n    (ALERTS{alertstate=\"firing\", severity=\"critical\", alertname=~\"MetricsHub-Storage-.*\"})\n    or\n    (ALERTS{alertstate=\"firing\", severity=\"warning\", alertname=~\"MetricsHub-Storage-.*\"})\n    or\n    (hw_status{state=~\"failed|degraded|predicted_failure\", host_name=~\"$host_name\"} == 1)\n  )\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "__auto",
@@ -2713,7 +2713,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\n(\n  storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"}\n  / ignoring(storage_provisioning_state)\n  storage_limit_bytes{host_name=~\"$host_name\", storage_type=\"pool\"}\n)\n-\n(\n  storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"} offset $__range\n  / ignoring(storage_provisioning_state)\n  storage_limit_bytes{host_name=~\"$host_name\", storage_type=\"pool\"} offset $__range\n),\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
+                        "expr": "label_join(\n  (\n    storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"}\n    / ignoring(storage_provisioning_state)\n    storage_limit_bytes{host_name=~\"$host_name\", storage_type=\"pool\"}\n  )\n  -\n  (\n    storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"} offset $__range\n    / ignoring(storage_provisioning_state)\n    storage_limit_bytes{host_name=~\"$host_name\", storage_type=\"pool\"} offset $__range\n  ),\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2762,7 +2762,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\nstorage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"}\n/ ignoring(storage_provisioning_state)\nstorage_limit_bytes{host_name=~\"$host_name\", storage_type=\"pool\"},\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
+                        "expr": "label_join(\n  storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"}\n  / ignoring(storage_provisioning_state)\n  storage_limit_bytes{host_name=~\"$host_name\", storage_type=\"pool\"},\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2812,7 +2812,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\nstorage_provisioning_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"subscribed\"}\n/ ignoring(storage_provisioning_state)\nstorage_limit_bytes{host_name=~\"$host_name\", storage_type=\"pool\"},\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
+                        "expr": "label_join(\n  storage_provisioning_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"subscribed\"}\n  / ignoring(storage_provisioning_state)\n  storage_limit_bytes{host_name=~\"$host_name\", storage_type=\"pool\"},\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2837,7 +2837,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\n(\n  (\n    storage_limit_bytes{host_name=~\"$host_name\", storage_type=\"pool\"}\n    - ignoring(storage_provisioning_state)\n    storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"}\n  )\n  / ignoring(storage_provisioning_state)\n  deriv(\n    storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"}[$__range]\n  )\n),\n  \"id\", \"/\", \"host_name\", \"id\"\n) > 0",
+                        "expr": "label_join(\n  (\n    (\n      storage_limit_bytes{host_name=~\"$host_name\", storage_type=\"pool\"}\n      - ignoring(storage_provisioning_state)\n      storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"}\n    )\n    / ignoring(storage_provisioning_state)\n    deriv(\n      storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"}[$__range]\n    )\n  ),\n  \"id\", \"/\", \"host_name\", \"id\"\n) > 0",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2862,7 +2862,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\n  deriv(storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"}[$__range]),\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
+                        "expr": "label_join(\n  deriv(\n    storage_usage_bytes{host_name=~\"$host_name\", storage_type=\"pool\", storage_provisioning_state=\"used\"}[$__range]\n  ),\n  \"id\", \"/\", \"host_name\", \"id\"\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -4007,7 +4007,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  count by (hw_type) (max by (hw_type, host_name, id) (hw_status{host_name=~\"$host_name\"}))\r\n  -\r\n  (\r\n    count by (hw_type) (max by (hw_type, host_name, id) (hw_status{host_name=~\"$host_name\", state=~\"failed|degraded|predicted_failure\"} == 1))\r\n    or\r\n    count by (hw_type) (max by (hw_type, host_name, id) (hw_status{host_name=~\"$host_name\"})) * 0\r\n  )\r\n)\r\n/\r\ncount by (hw_type) (max by (hw_type, host_name, id) (hw_status{host_name=~\"$host_name\"}))",
+                        "expr": "(\n  count by (hw_type) (max by (hw_type, host_name, id) (hw_status{host_name=~\"$host_name\"}))\n  -\n  (\n    count by (hw_type) (\n      max by (hw_type, host_name, id) (\n        hw_status{host_name=~\"$host_name\", state=~\"failed|degraded|predicted_failure\"} == 1\n      )\n    )\n    or\n    count by (hw_type) (max by (hw_type, host_name, id) (hw_status{host_name=~\"$host_name\"})) * 0\n  )\n) / count by (hw_type) (max by (hw_type, host_name, id) (hw_status{host_name=~\"$host_name\"}))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -4851,7 +4851,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "count(max by (host_name) (metricshub_connector_status{host_name=~\"$host_name\", state=\"ok\"} == 1)) / count(max by (host_name) (present_over_time(metricshub_host_configured{host_name=~\"$host_name\"}[1h])))",
+                        "expr": "count(max by (host_name) (metricshub_connector_status{host_name=~\"$host_name\", state=\"ok\"} == 1))\n/\ncount(\n  max by (host_name) (present_over_time(metricshub_host_configured{host_name=~\"$host_name\"}[1h]))\n)",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -4975,7 +4975,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"used\"})\r\n/\r\nsum by (host_name) (storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=~\"used|free\"})",
+                        "expr": "sum by (host_name) (\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"used\"}\n)\n/\nsum by (host_name) (\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=~\"used|free\"}\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -5000,7 +5000,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(storage_provisioning_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"subscribed\"}) by (host_name)\r\n/\r\nsum(storage_limit_bytes{storage_type=\"storage_system\"}) by (host_name)",
+                        "expr": "sum(\n  storage_provisioning_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"subscribed\"}\n) by (host_name) / sum(storage_limit_bytes{storage_type=\"storage_system\"}) by (host_name)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -5025,7 +5025,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  storage_usage_bytes{\r\n    storage_type=\"storage_system\",\r\n    storage_provisioning_state=\"free\"\r\n  }\r\n  / ignoring(storage_provisioning_state)\r\n  deriv(\r\n    storage_usage_bytes{\r\n      storage_type=\"storage_system\",\r\n      storage_provisioning_state=\"used\"\r\n    }[$__range]\r\n  )\r\n) > 0",
+                        "expr": "(\n  storage_usage_bytes{ storage_type=\"storage_system\", storage_provisioning_state=\"free\" }\n  / ignoring(storage_provisioning_state)\n  deriv(\n    storage_usage_bytes{ storage_type=\"storage_system\", storage_provisioning_state=\"used\" }[$__range]\n  )\n) > 0",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -5100,7 +5100,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by(host_name) (storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"free\"})",
+                        "expr": "sum by(host_name) (\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"free\"}\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -5125,7 +5125,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"used\"})",
+                        "expr": "sum by (host_name) (\n  storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"used\"}\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -5901,7 +5901,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "topk(5,\r\n  sum by (storage_consumer_name) (\r\n    rate(storage_io_bytes_total{storage_type=\"volume\", storage_consumer_state=\"mapped\", storage_consumer_name!=\"\", storage_io_direction=~\"read|write\"}[$__range])\r\n  )\r\n)",
+                        "expr": "topk(\n  5,\n  sum by (storage_consumer_name) (\n    rate(\n      storage_io_bytes_total{storage_type=\"volume\", storage_consumer_state=\"mapped\", storage_consumer_name!=\"\", storage_io_direction=~\"read|write\"}[$__range]\n    )\n  )\n)",
                         "instant": true,
                         "legendFormat": "{{storage_consumer_name}}",
                         "range": false
@@ -5995,7 +5995,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(\r\n  count by (storage_consumer_name) (\r\n    storage_limit_bytes{storage_type=\"volume\",storage_consumer_name!=\"\", storage_consumer_state=\"mapped\"}\r\n  )\r\n)",
+                        "expr": "count(\n  count by (storage_consumer_name) (\n    storage_limit_bytes{storage_type=\"volume\",storage_consumer_name!=\"\", storage_consumer_state=\"mapped\"}\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6162,7 +6162,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!=\"lun\", storage_provisioning_state=\"used\"})",
+                        "expr": "sum(\n  storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!=\"lun\", storage_provisioning_state=\"used\"}\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6246,7 +6246,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\r\n  count(\r\n    sum by (host_name, id) (\r\n      storage_limit_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\"}\r\n    )\r\n    and on (host_name, id)\r\n    storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"mapped\"}\r\n    and on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(storage_operations_total{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_io_direction=~\"read|write\"}[$__range])\r\n      ) > 0.001\r\n    )\r\n  ),\r\n  \"state\", \"Mapped & Active\", \"\", \"\"\r\n)\r\nor\r\nlabel_replace(vector(0), \"state\", \"Mapped & Active\", \"\", \"\")",
+                        "expr": "label_replace(\n  count(\n    sum by (host_name, id) (\n      storage_limit_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\"}\n    )\n    and on (host_name, id)\n    storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"mapped\"}\n    and on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_io_direction=~\"read|write\"}[$__range]\n        )\n      ) > 0.001\n    )\n  ),\n  \"state\", \"Mapped & Active\", \"\", \"\"\n) or label_replace(vector(0), \"state\", \"Mapped & Active\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6270,7 +6270,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (state) (\r\n  label_replace(\r\n    storage_usage_bytes{\r\n      storage_type=\"volume\",\r\n      netapp_storage_type!=\"lun\",\r\n      storage_consumer_state=\"mapped\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n    and on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            storage_type=\"volume\",\r\n            netapp_storage_type!=\"lun\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      ) > 0.001\r\n    ),\r\n    \"state\", \"Mapped & Active\", \"\", \"\"\r\n  )\r\n)",
+                        "expr": "sum by (state) (\n  label_replace(\n    storage_usage_bytes{ storage_type=\"volume\", netapp_storage_type!=\"lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n    and on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ storage_type=\"volume\", netapp_storage_type!=\"lun\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      ) > 0.001\n    ),\n    \"state\", \"Mapped & Active\", \"\", \"\"\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6294,7 +6294,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\r\n  count(\r\n    sum by (host_name, id) (\r\n      storage_limit_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\"}\r\n    )\r\n    and on (host_name, id)\r\n    storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"mapped\"}\r\n    and on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(storage_operations_total{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_io_direction=~\"read|write\"}[$__range])\r\n      ) <= 0.001\r\n    )\r\n  ),\r\n  \"state\", \"Mapped & Inactive\", \"\", \"\"\r\n)\r\nor\r\nlabel_replace(vector(0), \"state\", \"Mapped & Inactive\", \"\", \"\")",
+                        "expr": "label_replace(\n  count(\n    sum by (host_name, id) (\n      storage_limit_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\"}\n    )\n    and on (host_name, id)\n    storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"mapped\"}\n    and on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_io_direction=~\"read|write\"}[$__range]\n        )\n      ) <= 0.001\n    )\n  ),\n  \"state\", \"Mapped & Inactive\", \"\", \"\"\n) or label_replace(vector(0), \"state\", \"Mapped & Inactive\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6318,7 +6318,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (state) (\r\n  label_replace(\r\n    storage_usage_bytes{\r\n      storage_type=\"volume\",\r\n      netapp_storage_type!=\"lun\",\r\n      storage_consumer_state=\"mapped\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n    and on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            storage_type=\"volume\",\r\n            netapp_storage_type!=\"lun\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      ) <= 0.001\r\n    ),\r\n    \"state\", \"Mapped & Inactive\", \"\", \"\"\r\n  )\r\n)",
+                        "expr": "sum by (state) (\n  label_replace(\n    storage_usage_bytes{ storage_type=\"volume\", netapp_storage_type!=\"lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n    and on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ storage_type=\"volume\", netapp_storage_type!=\"lun\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      ) <= 0.001\n    ),\n    \"state\", \"Mapped & Inactive\", \"\", \"\"\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6342,7 +6342,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\r\n  count(\r\n    sum by (host_name, id) (\r\n      storage_limit_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\"}\r\n    )\r\n    and on (host_name, id)\r\n    storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"unmapped\"}\r\n  ),\r\n  \"state\", \"Unmapped\", \"\", \"\"\r\n)\r\nor\r\nlabel_replace(vector(0), \"state\", \"Unmapped\", \"\", \"\")",
+                        "expr": "label_replace(\n  count(\n    sum by (host_name, id) (\n      storage_limit_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\"}\n    )\n    and on (host_name, id)\n    storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"unmapped\"}\n  ),\n  \"state\", \"Unmapped\", \"\", \"\"\n) or label_replace(vector(0), \"state\", \"Unmapped\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6366,7 +6366,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\r\n  sum(\r\n    storage_usage_bytes{storage_consumer_state=\"unmapped\", storage_type=\"volume\", netapp_storage_type!=\"lun\", storage_provisioning_state=\"used\"}\r\n  ),\"state\", \"Unmapped\", \"\", \"\"\r\n)\r\nor\r\nlabel_replace(vector(0), \"state\", \"Unmapped\", \"\", \"\")",
+                        "expr": "label_replace(\n  sum(\n    storage_usage_bytes{storage_consumer_state=\"unmapped\", storage_type=\"volume\", netapp_storage_type!=\"lun\", storage_provisioning_state=\"used\"}\n  ),\n  \"state\", \"Unmapped\", \"\", \"\"\n) or label_replace(vector(0), \"state\", \"Unmapped\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6390,7 +6390,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\r\n  count(\r\n    sum by (host_name, id) (\r\n      storage_limit_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\"}\r\n    )\r\n    unless on (host_name, id)\r\n    storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"unmapped\"}\r\n    unless on (host_name, id)\r\n    (\r\n      storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"mapped\"}\r\n      and on (host_name, id)\r\n      sum by (host_name, id) (\r\n        rate(storage_operations_total{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_io_direction=~\"read|write\"}[$__range])\r\n      )\r\n    )\r\n  ),\r\n  \"state\", \"Not Enough Data\", \"\", \"\"\r\n)\r\nor\r\nlabel_replace(vector(0), \"state\", \"Not Enough Data\", \"\", \"\")",
+                        "expr": "label_replace(\n  count(\n    sum by (host_name, id) (\n      storage_limit_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\"}\n    )\n    unless on (host_name, id)\n    storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"unmapped\"}\n    unless on (host_name, id)\n    (\n      storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"mapped\"}\n      and on (host_name, id)\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_io_direction=~\"read|write\"}[$__range]\n        )\n      )\n    )\n  ),\n  \"state\", \"Not Enough Data\", \"\", \"\"\n) or label_replace(vector(0), \"state\", \"Not Enough Data\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6963,7 +6963,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (state) (\r\n  label_replace(\r\n    storage_limit_bytes{netapp_storage_type=\"volume\"}\r\n    and on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(storage_operations_total{netapp_storage_type=\"volume\", storage_io_direction=~\"read|write\"}[$__range])\r\n      ) > 0.001\r\n    ),\r\n    \"state\", \"Active\", \"\", \"\"\r\n  )\r\n)\r\nor\r\nlabel_replace(vector(0), \"state\", \"Active\", \"__name__\", \".*\")",
+                        "expr": "count by (state) (\n  label_replace(\n    storage_limit_bytes{netapp_storage_type=\"volume\"}\n    and on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{netapp_storage_type=\"volume\", storage_io_direction=~\"read|write\"}[$__range]\n        )\n      ) > 0.001\n    ),\n    \"state\", \"Active\", \"\", \"\"\n  )\n) or label_replace(vector(0), \"state\", \"Active\", \"__name__\", \".*\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6987,7 +6987,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (state) (\r\n  label_replace(\r\n    storage_usage_bytes{\r\n      netapp_storage_type=\"volume\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n    and on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            netapp_storage_type=\"volume\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      ) > 0.001\r\n    ),\r\n    \"state\", \"Active\", \"\", \"\"\r\n  )\r\n)",
+                        "expr": "sum by (state) (\n  label_replace(\n    storage_usage_bytes{ netapp_storage_type=\"volume\", storage_provisioning_state=\"used\" }\n    and on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ netapp_storage_type=\"volume\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      ) > 0.001\n    ),\n    \"state\", \"Active\", \"\", \"\"\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -7011,7 +7011,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (state) (\r\n  label_replace(\r\n    storage_usage_bytes{\r\n      netapp_storage_type=\"volume\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n    unless on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            netapp_storage_type=\"volume\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      ) > 0.001\r\n    ),\r\n    \"state\", \"Inactive\", \"\", \"\"\r\n  )\r\n)\r\nor\r\nlabel_replace(vector(0), \"state\", \"Inactive\", \"__name__\", \".*\")",
+                        "expr": "count by (state) (\n  label_replace(\n    storage_usage_bytes{ netapp_storage_type=\"volume\", storage_provisioning_state=\"used\" }\n    unless on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ netapp_storage_type=\"volume\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      ) > 0.001\n    ),\n    \"state\", \"Inactive\", \"\", \"\"\n  )\n) or label_replace(vector(0), \"state\", \"Inactive\", \"__name__\", \".*\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -7035,7 +7035,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (state) (\r\n  label_replace(\r\n    storage_usage_bytes{\r\n      netapp_storage_type=\"volume\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n    unless on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            netapp_storage_type=\"volume\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      ) > 0.001\r\n    ),\r\n    \"state\", \"Inactive\", \"\", \"\"\r\n  )\r\n)",
+                        "expr": "sum by (state) (\n  label_replace(\n    storage_usage_bytes{ netapp_storage_type=\"volume\", storage_provisioning_state=\"used\" }\n    unless on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ netapp_storage_type=\"volume\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      ) > 0.001\n    ),\n    \"state\", \"Inactive\", \"\", \"\"\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -7421,7 +7421,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (state) (\r\n  label_replace(\r\n    (\r\n      storage_limit_bytes{netapp_storage_type=\"lun\"}\r\n      and on (host_name, id)\r\n      (\r\n        sum by (host_name, id) (\r\n          rate(storage_operations_total{netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\"}[$__range])\r\n        ) > 0.001\r\n      )\r\n    )\r\n    unless on (host_name, id)\r\n    storage_usage_bytes{netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\"},\r\n    \"state\", \"Mapped & Active\", \"\", \"\"\r\n  )\r\n)\r\nor\r\nlabel_replace(vector(0), \"state\", \"Mapped & Active\", \"__name__\", \".*\")",
+                        "expr": "count by (state) (\n  label_replace(\n    (\n      storage_limit_bytes{netapp_storage_type=\"lun\"}\n      and on (host_name, id)\n      (\n        sum by (host_name, id) (\n          rate(\n            storage_operations_total{netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\"}[$__range]\n          )\n        ) > 0.001\n      )\n    )\n    unless on (host_name, id)\n    storage_usage_bytes{netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\"},\n    \"state\", \"Mapped & Active\", \"\", \"\"\n  )\n) or label_replace(vector(0), \"state\", \"Mapped & Active\", \"__name__\", \".*\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -7445,7 +7445,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (state) (\r\n  label_replace(\r\n    storage_usage_bytes{\r\n      netapp_storage_type=\"lun\",\r\n      storage_consumer_state=\"mapped\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n    and on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            netapp_storage_type=\"lun\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      ) > 0.001\r\n    ),\r\n    \"state\", \"Mapped & Active\", \"\", \"\"\r\n  )\r\n)",
+                        "expr": "sum by (state) (\n  label_replace(\n    storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n    and on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      ) > 0.001\n    ),\n    \"state\", \"Mapped & Active\", \"\", \"\"\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -7469,7 +7469,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (state) (\r\n  label_replace(\r\n    storage_usage_bytes{\r\n      netapp_storage_type=\"lun\",\r\n      storage_consumer_state=\"mapped\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n    unless on (host_name, id)\r\n    (\r\n      storage_usage_bytes{\r\n        netapp_storage_type=\"lun\",\r\n        storage_consumer_state=\"mapped\",\r\n        storage_provisioning_state=\"used\"\r\n      }\r\n      and on (host_name, id)\r\n      (\r\n        sum by (host_name, id) (\r\n          rate(\r\n            storage_operations_total{\r\n              netapp_storage_type=\"lun\",\r\n              storage_io_direction=~\"read|write\"\r\n            }[$__range]\r\n          )\r\n        ) > 0.001\r\n      )\r\n    ),\r\n    \"state\", \"Mapped & Inactive\", \"\", \"\"\r\n  )\r\n) or label_replace(vector(0), \"state\", \"Mapped & Inactive\", \"\", \"\")",
+                        "expr": "count by (state) (\n  label_replace(\n    storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n    unless on (host_name, id)\n    (\n      storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n      and on (host_name, id)\n      (\n        sum by (host_name, id) (\n          rate(\n            storage_operations_total{ netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\" }[$__range]\n          )\n        ) > 0.001\n      )\n    ),\n    \"state\", \"Mapped & Inactive\", \"\", \"\"\n  )\n) or label_replace(vector(0), \"state\", \"Mapped & Inactive\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -7493,7 +7493,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (state) (\r\n  label_replace(\r\n    storage_usage_bytes{\r\n      netapp_storage_type=\"lun\",\r\n      storage_consumer_state=\"mapped\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n    unless on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            netapp_storage_type=\"lun\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      ) > 0.001\r\n    ),\r\n    \"state\", \"Mapped & Inactive\", \"\", \"\"\r\n  )\r\n)",
+                        "expr": "sum by (state) (\n  label_replace(\n    storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n    unless on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      ) > 0.001\n    ),\n    \"state\", \"Mapped & Inactive\", \"\", \"\"\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -7517,7 +7517,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\r\n  count(\r\n    sum by (host_name, id) (\r\n      storage_usage_bytes{\r\n        storage_consumer_state=\"unmapped\",\r\n        netapp_storage_type=\"lun\"\r\n      }\r\n    )\r\n  ),\r\n  \"state\", \"Unmapped\", \"\", \"\"\r\n)\r\nor label_replace(vector(0), \"state\", \"Unmapped\", \"\", \"\")",
+                        "expr": "label_replace(\n  count(\n    sum by (host_name, id) (\n      storage_usage_bytes{ storage_consumer_state=\"unmapped\", netapp_storage_type=\"lun\" }\n    )\n  ),\n  \"state\", \"Unmapped\", \"\", \"\"\n) or label_replace(vector(0), \"state\", \"Unmapped\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -7541,7 +7541,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\r\n  sum(\r\n    storage_usage_bytes{\r\n      storage_consumer_state=\"unmapped\",\r\n      netapp_storage_type=\"lun\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n  ),\r\n  \"state\", \"Unmapped\", \"\", \"\"\r\n)\r\nor\r\nlabel_replace(vector(0), \"state\", \"Unmapped\", \"\", \"\")",
+                        "expr": "label_replace(\n  sum(\n    storage_usage_bytes{ storage_consumer_state=\"unmapped\", netapp_storage_type=\"lun\", storage_provisioning_state=\"used\" }\n  ),\n  \"state\", \"Unmapped\", \"\", \"\"\n) or label_replace(vector(0), \"state\", \"Unmapped\", \"\", \"\")",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -7803,7 +7803,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(\r\n  storage_usage_bytes{\r\n    netapp_storage_type=\"lun\",\r\n    storage_consumer_state=\"mapped\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n  and on (host_name, id)\r\n  (\r\n    sum by (host_name, id) (\r\n      rate(\r\n        storage_operations_total{\r\n          netapp_storage_type=\"lun\",\r\n          storage_io_direction=~\"read|write\"\r\n        }[$__range]\r\n      )\r\n    ) > 0.001\r\n  )\r\n  unless on (host_name, id)\r\n  (\r\n    storage_status{\r\n      netapp_storage_type=\"lun\",\r\n      state=~\"failed\"\r\n    } > 0\r\n  )\r\n) or vector(0)",
+                        "expr": "sum(\n  storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n  and on (host_name, id)\n  (\n    sum by (host_name, id) (\n      rate(\n        storage_operations_total{ netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\" }[$__range]\n      )\n    ) > 0.001\n  ) unless on (host_name, id) ( storage_status{ netapp_storage_type=\"lun\", state=~\"failed\" } > 0 )\n) or vector(0)",
                         "instant": true,
                         "legendFormat": "Active Capacity",
                         "range": false
@@ -7946,7 +7946,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  sum by (host_name) (\r\n    storage_usage_bytes{\r\n      storage_type=\"volume\",\r\n      storage_consumer_state=\"unmapped\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n    or\r\n    (\r\n      storage_usage_bytes{\r\n        storage_type=\"volume\",\r\n        storage_consumer_state=\"mapped\",\r\n        storage_provisioning_state=\"used\"\r\n      }\r\n      and on (host_name, id)\r\n      (\r\n        sum by (host_name, id) (\r\n          rate(\r\n            storage_operations_total{\r\n              storage_type=\"volume\",\r\n              storage_io_direction=~\"read|write\"\r\n            }[$__range]\r\n          )\r\n        ) <= 0.001\r\n      )\r\n      unless on (host_name, id)\r\n      (storage_status{storage_type=\"volume\", state=~\"failed\"} > 0)\r\n    )\r\n  )\r\n  or\r\n  0 * count by (host_name) (\r\n    storage_limit_bytes{storage_type=\"volume\"}\r\n    and on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            storage_type=\"volume\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      )\r\n    )\r\n  )\r\n)\r\nunless on (host_name) (\r\n  sum by (host_name) (\r\n    storage_usage_bytes{\r\n      storage_type=\"volume\",\r\n      netapp_storage_type!=\"\"\r\n    }\r\n  )\r\n)",
+                        "expr": "(\n  sum by (host_name) (\n    storage_usage_bytes{ storage_type=\"volume\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\" }\n    or\n    (\n      storage_usage_bytes{ storage_type=\"volume\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n      and on (host_name, id)\n      (\n        sum by (host_name, id) (\n          rate(\n            storage_operations_total{ storage_type=\"volume\", storage_io_direction=~\"read|write\" }[$__range]\n          )\n        ) <= 0.001\n      ) unless on (host_name, id) (storage_status{storage_type=\"volume\", state=~\"failed\"} > 0)\n    )\n  )\n  or\n  0\n  *\n  count by (host_name) (\n    storage_limit_bytes{storage_type=\"volume\"}\n    and on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ storage_type=\"volume\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      )\n    )\n  )\n)\nunless on (host_name)\n( sum by (host_name) ( storage_usage_bytes{ storage_type=\"volume\", netapp_storage_type!=\"\" } ) )",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{host_name}}",
@@ -7971,7 +7971,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (\r\n  storage_usage_bytes{\r\n    netapp_storage_type=\"lun\",\r\n    storage_consumer_state=\"unmapped\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n  or\r\n  (\r\n    (\r\n      storage_usage_bytes{\r\n        netapp_storage_type=\"lun\",\r\n        storage_provisioning_state=\"used\"\r\n      }\r\n      unless on (host_name, id)\r\n      storage_usage_bytes{\r\n        netapp_storage_type=\"lun\",\r\n        storage_consumer_state=\"unmapped\",\r\n        storage_provisioning_state=\"used\"\r\n      }\r\n    )\r\n    unless on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            netapp_storage_type=\"lun\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      ) > 0.001\r\n    )\r\n    unless on (host_name, id)\r\n    (storage_status{netapp_storage_type=\"lun\", state=~\"failed\"} > 0)\r\n  )\r\n)\r\nor\r\nsum by (host_name) (\r\n  storage_usage_bytes{\r\n    netapp_storage_type=\"lun\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n) * 0",
+                        "expr": "sum by (host_name) (\n  storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\" }\n  or\n  (\n    (\n      storage_usage_bytes{ netapp_storage_type=\"lun\", storage_provisioning_state=\"used\" }\n      unless on (host_name, id)\n      storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\" }\n    )\n    unless on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      ) > 0.001\n    ) unless on (host_name, id) (storage_status{netapp_storage_type=\"lun\", state=~\"failed\"} > 0)\n  )\n)\nor\nsum by (host_name) (\n  storage_usage_bytes{ netapp_storage_type=\"lun\", storage_provisioning_state=\"used\" }\n) * 0",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{host_name}}",
@@ -8152,7 +8152,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "topk(5,\r\n  (\r\n    (\r\n      (\r\n        sum by (host_name) (rate(storage_io_bytes_total{storage_type=\"storage_system\"}[$__range]))\r\n        or\r\n        (sum by (host_name) (storage_limit_bytes{storage_type=\"storage_system\"}) * 0)\r\n      )\r\n      -\r\n      sum by (host_name) (rate(storage_io_bytes_total{storage_type=\"storage_system\"}[$__range] offset $__range))\r\n    )\r\n    /\r\n    (\r\n      sum by (host_name) (rate(storage_io_bytes_total{storage_type=\"storage_system\"}[$__range] offset $__range))\r\n      > 1000\r\n    )\r\n  ) > 0\r\n)",
+                        "expr": "topk(\n  5,\n  (\n    (\n      (\n        sum by (host_name) (rate(storage_io_bytes_total{storage_type=\"storage_system\"}[$__range]))\n        or\n        (sum by (host_name) (storage_limit_bytes{storage_type=\"storage_system\"}) * 0)\n      )\n      -\n      sum by (host_name) (\n        rate(storage_io_bytes_total{storage_type=\"storage_system\"}[$__range] offset $__range)\n      )\n    )\n    /\n    (\n      sum by (host_name) (\n        rate(storage_io_bytes_total{storage_type=\"storage_system\"}[$__range] offset $__range)\n      ) > 1000\n    )\n  ) > 0\n)",
                         "instant": true,
                         "legendFormat": "{{host_name}}",
                         "range": false
@@ -8245,7 +8245,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(rate(storage_io_bytes_total{storage_type=\"storage_system\", storage_io_direction=\"read\"}[5m]))\r\n/\r\nsum(rate(storage_io_bytes_total{storage_type=\"storage_system\", storage_io_direction=~\"read|write\"}[5m]))",
+                        "expr": "sum(rate(storage_io_bytes_total{storage_type=\"storage_system\", storage_io_direction=\"read\"}[5m]))\n/\nsum(\n  rate(\n    storage_io_bytes_total{storage_type=\"storage_system\", storage_io_direction=~\"read|write\"}[5m]\n  )\n)",
                         "legendFormat": "Overall Read %",
                         "range": true
                       }
@@ -8572,7 +8572,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "clamp_min(predict_linear(sum(storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"used\"})[30d:1h], 90*86400), 0)",
+                        "expr": "clamp_min(\n  predict_linear(\n    sum(\n      storage_usage_bytes{storage_type=\"storage_system\", storage_provisioning_state=\"used\"}\n    )[30d:1h],\n    90*86400\n  ),\n  0\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -8656,7 +8656,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  sum(\r\n    (\r\n      storage_usage_bytes{storage_type=\"volume\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\"}\r\n      or\r\n      (\r\n        storage_usage_bytes{storage_type=\"volume\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\"}\r\n        and on (host_name, id)\r\n        (\r\n          sum by (host_name, id) (\r\n            rate(storage_operations_total{storage_type=\"volume\", storage_io_direction=~\"read|write\"}[$__range])\r\n          ) <= 0.001\r\n        )\r\n        unless on (host_name, id)\r\n        (storage_status{storage_type=\"volume\", state=~\"failed\"} > 0)\r\n      )\r\n    )\r\n    unless on (host_name)\r\n    sum by (host_name) (storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!=\"\"})\r\n  )\r\n  or vector(0)\r\n)\r\n+ on()\r\n(\r\n  sum(\r\n    storage_usage_bytes{netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\"}\r\n    or\r\n    (\r\n      (\r\n        storage_usage_bytes{netapp_storage_type=\"lun\", storage_provisioning_state=\"used\"}\r\n        unless on (host_name, id)\r\n        storage_usage_bytes{netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\"}\r\n      )\r\n      unless on (host_name, id)\r\n      (\r\n        sum by (host_name, id) (\r\n          rate(storage_operations_total{netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\"}[$__range])\r\n        ) > 0.001\r\n      )\r\n      unless on (host_name, id)\r\n      (storage_status{netapp_storage_type=\"lun\", state=~\"failed\"} > 0)\r\n    )\r\n  )\r\n  or vector(0)\r\n)",
+                        "expr": "(\n  sum(\n    (\n      storage_usage_bytes{storage_type=\"volume\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\"}\n      or\n      (\n        storage_usage_bytes{storage_type=\"volume\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\"}\n        and on (host_name, id)\n        (\n          sum by (host_name, id) (\n            rate(\n              storage_operations_total{storage_type=\"volume\", storage_io_direction=~\"read|write\"}[$__range]\n            )\n          ) <= 0.001\n        ) unless on (host_name, id) (storage_status{storage_type=\"volume\", state=~\"failed\"} > 0)\n      )\n    )\n    unless on (host_name)\n    sum by (host_name) (storage_usage_bytes{storage_type=\"volume\", netapp_storage_type!=\"\"})\n  ) or vector(0)\n)\n+ on()\n(\n  sum(\n    storage_usage_bytes{netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\"}\n    or\n    (\n      (\n        storage_usage_bytes{netapp_storage_type=\"lun\", storage_provisioning_state=\"used\"}\n        unless on (host_name, id)\n        storage_usage_bytes{netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\"}\n      )\n      unless on (host_name, id)\n      (\n        sum by (host_name, id) (\n          rate(\n            storage_operations_total{netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\"}[$__range]\n          )\n        ) > 0.001\n      ) unless on (host_name, id) (storage_status{netapp_storage_type=\"lun\", state=~\"failed\"} > 0)\n    )\n  ) or vector(0)\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -8742,7 +8742,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (host_name) (\r\n  (\r\n    sum by (host_name, id) (\r\n      rate(\r\n        storage_operations_total{\r\n          storage_type=\"volume\",\r\n          netapp_storage_type!~\"volume|lun\",\r\n          storage_io_direction=~\"read|write\"\r\n        }[$__range]\r\n      )\r\n    ) <= 0.001\r\n  )\r\n  and on (host_name, id)\r\n  storage_usage_bytes{\r\n    storage_type=\"volume\",\r\n    netapp_storage_type!~\"volume|lun\",\r\n    storage_consumer_state=\"mapped\"\r\n  }\r\n)",
+                        "expr": "count by (host_name) (\n  (\n    sum by (host_name, id) (\n      rate(\n        storage_operations_total{ storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_io_direction=~\"read|write\" }[$__range]\n      )\n    ) <= 0.001\n  )\n  and on (host_name, id)\n  storage_usage_bytes{ storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"mapped\" }\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -8767,7 +8767,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (\r\n  storage_usage_bytes{\r\n    storage_type=\"volume\",\r\n    netapp_storage_type!~\"volume|lun\",\r\n    storage_consumer_state=\"mapped\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n  and on (host_name, id)\r\n  (\r\n    sum by (host_name, id) (\r\n      rate(\r\n        storage_operations_total{\r\n          storage_type=\"volume\",\r\n          netapp_storage_type!~\"volume|lun\",\r\n          storage_io_direction=~\"read|write\"\r\n        }[$__range]\r\n      )\r\n    ) <= 0.001\r\n  )\r\n)",
+                        "expr": "sum by (host_name) (\n  storage_usage_bytes{ storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n  and on (host_name, id)\n  (\n    sum by (host_name, id) (\n      rate(\n        storage_operations_total{ storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_io_direction=~\"read|write\" }[$__range]\n      )\n    ) <= 0.001\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -8792,7 +8792,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (host_name) (\r\n  sum by (host_name, id) (\r\n    storage_usage_bytes{\r\n      storage_type=\"volume\",\r\n      netapp_storage_type!~\"volume|lun\",\r\n      storage_consumer_state=\"unmapped\"\r\n    }\r\n  )\r\n)",
+                        "expr": "count by (host_name) (\n  sum by (host_name, id) (\n    storage_usage_bytes{ storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"unmapped\" }\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -8817,7 +8817,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (\r\n  storage_usage_bytes{\r\n    storage_type=\"volume\",\r\n    netapp_storage_type!~\"volume|lun\",\r\n    storage_consumer_state=\"unmapped\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n)",
+                        "expr": "sum by (host_name) (\n  storage_usage_bytes{ storage_type=\"volume\", netapp_storage_type!~\"volume|lun\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\" }\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -9199,7 +9199,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (host_name) (\r\n  storage_usage_bytes{\r\n    netapp_storage_type=\"volume\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n  unless on (host_name, id)\r\n  (\r\n    sum by (host_name, id) (\r\n      rate(\r\n        storage_operations_total{\r\n          netapp_storage_type=\"volume\",\r\n          storage_io_direction=~\"read|write\"\r\n        }[$__range]\r\n      )\r\n    ) > 0.001\r\n  )\r\n)",
+                        "expr": "count by (host_name) (\n  storage_usage_bytes{ netapp_storage_type=\"volume\", storage_provisioning_state=\"used\" }\n  unless on (host_name, id)\n  (\n    sum by (host_name, id) (\n      rate(\n        storage_operations_total{ netapp_storage_type=\"volume\", storage_io_direction=~\"read|write\" }[$__range]\n      )\n    ) > 0.001\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -9224,7 +9224,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (\r\n  storage_usage_bytes{\r\n    netapp_storage_type=\"volume\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n  unless on (host_name, id)\r\n  (\r\n    sum by (host_name, id) (\r\n      rate(\r\n        storage_operations_total{\r\n          netapp_storage_type=\"volume\",\r\n          storage_io_direction=~\"read|write\"\r\n        }[$__range]\r\n      )\r\n    ) > 0.001\r\n  )\r\n)",
+                        "expr": "sum by (host_name) (\n  storage_usage_bytes{ netapp_storage_type=\"volume\", storage_provisioning_state=\"used\" }\n  unless on (host_name, id)\n  (\n    sum by (host_name, id) (\n      rate(\n        storage_operations_total{ netapp_storage_type=\"volume\", storage_io_direction=~\"read|write\" }[$__range]\n      )\n    ) > 0.001\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -9414,7 +9414,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (host_name) (\r\n  storage_usage_bytes{\r\n    netapp_storage_type=\"lun\",\r\n    storage_consumer_state=\"mapped\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n  unless on (host_name, id)\r\n  (\r\n    storage_usage_bytes{\r\n      netapp_storage_type=\"lun\",\r\n      storage_consumer_state=\"mapped\",\r\n      storage_provisioning_state=\"used\"\r\n    }\r\n    and on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            netapp_storage_type=\"lun\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      ) > 0.001\r\n    )\r\n  )\r\n)",
+                        "expr": "count by (host_name) (\n  storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n  unless on (host_name, id)\n  (\n    storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n    and on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      ) > 0.001\n    )\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -9439,7 +9439,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (\r\n  storage_usage_bytes{\r\n    netapp_storage_type=\"lun\",\r\n    storage_consumer_state=\"mapped\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n  unless on (host_name, id)\r\n  (\r\n    sum by (host_name, id) (\r\n      rate(\r\n        storage_operations_total{\r\n          netapp_storage_type=\"lun\",\r\n          storage_io_direction=~\"read|write\"\r\n        }[$__range]\r\n      )\r\n    ) > 0.001\r\n  )\r\n)",
+                        "expr": "sum by (host_name) (\n  storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"mapped\", storage_provisioning_state=\"used\" }\n  unless on (host_name, id)\n  (\n    sum by (host_name, id) (\n      rate(\n        storage_operations_total{ netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\" }[$__range]\n      )\n    ) > 0.001\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -9464,7 +9464,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (host_name) (\r\n  sum by (host_name, id) (\r\n    storage_usage_bytes{\r\n      netapp_storage_type=\"lun\",\r\n      storage_consumer_state=\"unmapped\"\r\n    }\r\n  )\r\n)",
+                        "expr": "count by (host_name) (\n  sum by (host_name, id) (\n    storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\" }\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -9489,7 +9489,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (\r\n  storage_usage_bytes{\r\n    netapp_storage_type=\"lun\",\r\n    storage_consumer_state=\"unmapped\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n)",
+                        "expr": "sum by (host_name) (\n  storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\" }\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -9514,7 +9514,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (\r\n  storage_usage_bytes{\r\n    netapp_storage_type=\"lun\",\r\n    storage_consumer_state=\"unmapped\",\r\n    storage_provisioning_state=\"used\"\r\n  }\r\n  or\r\n  (\r\n    (\r\n      storage_usage_bytes{\r\n        netapp_storage_type=\"lun\",\r\n        storage_provisioning_state=\"used\"\r\n      }\r\n      unless on (host_name, id)\r\n      storage_usage_bytes{\r\n        netapp_storage_type=\"lun\",\r\n        storage_consumer_state=\"unmapped\",\r\n        storage_provisioning_state=\"used\"\r\n      }\r\n    )\r\n    unless on (host_name, id)\r\n    (\r\n      sum by (host_name, id) (\r\n        rate(\r\n          storage_operations_total{\r\n            netapp_storage_type=\"lun\",\r\n            storage_io_direction=~\"read|write\"\r\n          }[$__range]\r\n        )\r\n      ) > 0.001\r\n    )\r\n    unless on (host_name, id)\r\n    (\r\n      storage_status{\r\n        netapp_storage_type=\"lun\",\r\n        state=~\"failed\"\r\n      } > 0\r\n    )\r\n  )\r\n)",
+                        "expr": "sum by (host_name) (\n  storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\" }\n  or\n  (\n    (\n      storage_usage_bytes{ netapp_storage_type=\"lun\", storage_provisioning_state=\"used\" }\n      unless on (host_name, id)\n      storage_usage_bytes{ netapp_storage_type=\"lun\", storage_consumer_state=\"unmapped\", storage_provisioning_state=\"used\" }\n    )\n    unless on (host_name, id)\n    (\n      sum by (host_name, id) (\n        rate(\n          storage_operations_total{ netapp_storage_type=\"lun\", storage_io_direction=~\"read|write\" }[$__range]\n        )\n      ) > 0.001\n    ) unless on (host_name, id) ( storage_status{ netapp_storage_type=\"lun\", state=~\"failed\" } > 0 )\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",

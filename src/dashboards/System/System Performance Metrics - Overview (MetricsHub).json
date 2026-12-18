@@ -451,7 +451,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\r\n     sum(system_filesystem_utilization_ratio{system_filesystem_state=~\"used|reserved\"}) by (site, host_name, system_device),\r\n     \"id\", \":\", \"host_name\", \"system_device\"\r\n)",
+                        "expr": "label_join(\n  sum(\n    system_filesystem_utilization_ratio{system_filesystem_state=~\"used|reserved\"}\n  ) by (site, host_name, system_device),\n  \"id\", \":\", \"host_name\", \"system_device\"\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -475,7 +475,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\r\n    sum(system_filesystem_usage_bytes{system_filesystem_state=~\"used|reserved|free\"}) by (site, host_name, system_device),\r\n    \"id\", \":\", \"host_name\", \"system_device\"\r\n)",
+                        "expr": "label_join(\n  sum(\n    system_filesystem_usage_bytes{system_filesystem_state=~\"used|reserved|free\"}\n  ) by (site, host_name, system_device),\n  \"id\", \":\", \"host_name\", \"system_device\"\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -499,7 +499,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\r\n    sum by (site, host_name, system_device) (\r\n        system_filesystem_usage_bytes{system_filesystem_state=~\"free\"}),\r\n    \"id\", \":\", \"host_name\", \"system_device\"\r\n)",
+                        "expr": "label_join(\n  sum by (site, host_name, system_device) (\n    system_filesystem_usage_bytes{system_filesystem_state=~\"free\"}\n  ),\n  \"id\", \":\", \"host_name\", \"system_device\"\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -523,7 +523,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\r\n  sum by (site, host_name, system_device) (\r\n    system_filesystem_utilization_ratio{system_filesystem_state=~\"used|reserved\", system_filesystem_type!~\"$filesystemFilter\"}),\r\n  \"id\", \":\", \"host_name\", \"system_device\"\r\n)\r\n-\r\nlabel_join(\r\n  sum by (site, host_name, system_device) (\r\n    system_filesystem_utilization_ratio{system_filesystem_state=~\"used|reserved\", system_filesystem_type!~\"$filesystemFilter\"} offset $__range\r\n  ),\r\n  \"id\", \":\", \"host_name\", \"system_device\"\r\n)\r\n",
+                        "expr": "label_join(\n  sum by (site, host_name, system_device) (\n    system_filesystem_utilization_ratio{system_filesystem_state=~\"used|reserved\", system_filesystem_type!~\"$filesystemFilter\"}\n  ),\n  \"id\", \":\", \"host_name\", \"system_device\"\n)\n-\nlabel_join(\n  sum by (site, host_name, system_device) (\n    system_filesystem_utilization_ratio{system_filesystem_state=~\"used|reserved\", system_filesystem_type!~\"$filesystemFilter\"} offset $__range\n  ),\n  \"id\", \":\", \"host_name\", \"system_device\"\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -546,7 +546,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "label_join(\r\n     sum by (site, host_name, system_device) (\r\n           system_filesystem_utilization_ratio{system_filesystem_state=~\"used|reserved\", system_filesystem_type !~\"$filesystemFilter\"}\r\n     ),\r\n     \"id\", \":\", \"host_name\", \"system_device\"\r\n)",
+                        "expr": "label_join(\n  sum by (site, host_name, system_device) (\n    system_filesystem_utilization_ratio{system_filesystem_state=~\"used|reserved\", system_filesystem_type !~\"$filesystemFilter\"}\n  ),\n  \"id\", \":\", \"host_name\", \"system_device\"\n)",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -569,7 +569,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\r\n     sum by (site, host_name, system_device) (\r\n            delta(system_filesystem_usage_bytes{system_filesystem_state=\"used\"}[$__range]) / $__range_s \r\n            ),\r\n     \"id\", \":\", \"host_name\", \"system_device\"\r\n)",
+                        "expr": "label_join(\n  sum by (site, host_name, system_device) (\n    delta(system_filesystem_usage_bytes{system_filesystem_state=\"used\"}[$__range]) / $__range_s\n  ),\n  \"id\", \":\", \"host_name\", \"system_device\"\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -593,7 +593,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_join(\r\n  (\r\n    sum by (site, host_name, system_device) (\r\n      system_filesystem_usage_bytes{system_filesystem_state=\"free\"}\r\n    )\r\n    / ignoring(system_filesystem_state)\r\n    sum by (site, host_name, system_device) (\r\n      delta(system_filesystem_usage_bytes{system_filesystem_state=\"used\"}[$__range]) / $__range_s\r\n    )\r\n  ) \r\n  and ignoring(system_filesystem_state)\r\n  sum by (site, host_name, system_device) (\r\n    delta(system_filesystem_usage_bytes{system_filesystem_state=\"used\"}[$__range])\r\n  ) > 0,\r\n  \"id\", \":\", \"host_name\", \"system_device\"\r\n)",
+                        "expr": "label_join(\n  (\n    sum by (site, host_name, system_device) (\n      system_filesystem_usage_bytes{system_filesystem_state=\"free\"}\n    )\n    / ignoring(system_filesystem_state)\n    sum by (site, host_name, system_device) (\n      delta(system_filesystem_usage_bytes{system_filesystem_state=\"used\"}[$__range]) / $__range_s\n    )\n  )\n  and ignoring(system_filesystem_state)\n  sum by (site, host_name, system_device) (\n    delta(system_filesystem_usage_bytes{system_filesystem_state=\"used\"}[$__range])\n  ) > 0,\n  \"id\", \":\", \"host_name\", \"system_device\"\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -1337,7 +1337,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  sum by (host_name) (\r\n    rate(system_cpu_time_seconds_total{system_cpu_state!=\"idle\"}[5m])\r\n  )\r\n/\r\n  sum by (host_name) (\r\n    rate(system_cpu_time_seconds_total[5m])\r\n  )\r\n)",
+                        "expr": "(\n  sum by (host_name) ( rate(system_cpu_time_seconds_total{system_cpu_state!=\"idle\"}[5m]) )\n  /\n  sum by (host_name) ( rate(system_cpu_time_seconds_total[5m]) )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2177,7 +2177,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "100 * (\r\n  count(\r\n    group by (host_name) (\r\n      (metricshub_host_up{os_type=~\"$system\"} == 0) or \r\n      (ALERTS_FOR_STATE{severity=\"critical\", alertname=~\"MetricsHub-System-.*\"}) or \r\n      (ALERTS_FOR_STATE{severity=\"warning\", alertname=~\"MetricsHub-System-.*\"})\r\n    )\r\n  ) \r\n  / \r\n  count(count by (host_name) (system_uptime_seconds))\r\n)",
+                        "expr": "100\n*\n(\n  count(\n    group by (host_name) (\n      (metricshub_host_up{os_type=~\"$system\"} == 0)\n      or\n      (ALERTS_FOR_STATE{severity=\"critical\", alertname=~\"MetricsHub-System-.*\"})\n      or\n      (ALERTS_FOR_STATE{severity=\"warning\", alertname=~\"MetricsHub-System-.*\"})\n    )\n  ) / count(count by (host_name) (system_uptime_seconds))\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "__auto",
@@ -2268,7 +2268,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(count by (host_name) (metricshub_host_up{os_type=~\"$system\"} == 0)) \r\nor \r\n(count by (host_name) (metricshub_host_up{os_type=~\"$system\"}) * 0)",
+                        "expr": "(count by (host_name) (metricshub_host_up{os_type=~\"$system\"} == 0))\nor\n(count by (host_name) (metricshub_host_up{os_type=~\"$system\"}) * 0)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2724,7 +2724,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(\r\n  group by (host_name) (\r\n    (metricshub_host_up{os_type=~\"$system\"} == 0) or \r\n    (ALERTS_FOR_STATE{severity=\"critical\", alertname=~\"MetricsHub-System-.*\"}) or \r\n    (ALERTS_FOR_STATE{severity=\"warning\", alertname=~\"MetricsHub-System-.*\"})\r\n   )\r\n)   ",
+                        "expr": "count(\n  group by (host_name) (\n    (metricshub_host_up{os_type=~\"$system\"} == 0)\n    or\n    (ALERTS_FOR_STATE{severity=\"critical\", alertname=~\"MetricsHub-System-.*\"})\n    or\n    (ALERTS_FOR_STATE{severity=\"warning\", alertname=~\"MetricsHub-System-.*\"})\n  )\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "__auto",
@@ -2815,7 +2815,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "100 * (\r\n  count by (os_type) (\r\n    group by (host_name, os_type) (\r\n      (metricshub_host_up{os_type=~\"$system\"} == 0) or \r\n      ((ALERTS_FOR_STATE{severity=~\"critical|warning\", alertname=~\"MetricsHub-System-.*\"}) \r\n       * on(host_name) group_left(os_type) \r\n       (group by (host_name, os_type) (system_uptime_seconds{os_type=~\"$system\"})))\r\n    )\r\n  ) \r\n  / \r\n  count by (os_type) (count by (host_name, os_type) (system_uptime_seconds{os_type=~\"$system\"}))\r\n)",
+                        "expr": "100\n*\n(\n  count by (os_type) (\n    group by (host_name, os_type) (\n      (metricshub_host_up{os_type=~\"$system\"} == 0)\n      or\n      (\n        (ALERTS_FOR_STATE{severity=~\"critical|warning\", alertname=~\"MetricsHub-System-.*\"})\n        * on(host_name) group_left(os_type)\n        (group by (host_name, os_type) (system_uptime_seconds{os_type=~\"$system\"}))\n      )\n    )\n  ) / count by (os_type) (count by (host_name, os_type) (system_uptime_seconds{os_type=~\"$system\"}))\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2863,7 +2863,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "100 * count by (os_type) (group by (host_name, os_type) (system_uptime_seconds)) / scalar(count(count by (host_name) (system_uptime_seconds)))",
+                        "expr": "100 * count by (os_type) (group by (host_name, os_type) (system_uptime_seconds))\n/\nscalar(count(count by (host_name) (system_uptime_seconds)))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2911,7 +2911,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (os_type) (\r\n    group by (host_name, os_type) (\r\n      (metricshub_host_up{os_type=~\"$system\"} == 0) or \r\n      ((ALERTS_FOR_STATE{severity=~\"critical|warning\", alertname=~\"MetricsHub-System-.*\"}) \r\n       * on(host_name) group_left(os_type) \r\n       (group by (host_name, os_type) (metricshub_host_up{os_type=~\"$system\"})))\r\n    )\r\n)",
+                        "expr": "count by (os_type) (\n  group by (host_name, os_type) (\n    (metricshub_host_up{os_type=~\"$system\"} == 0)\n    or\n    (\n      (ALERTS_FOR_STATE{severity=~\"critical|warning\", alertname=~\"MetricsHub-System-.*\"})\n      * on(host_name) group_left(os_type)\n      (group by (host_name, os_type) (metricshub_host_up{os_type=~\"$system\"}))\n    )\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3360,7 +3360,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "topk(5,\r\n  max by (host_name, system_device) (rate(system_disk_io_time_seconds_total[$__range]))\r\n)",
+                        "expr": "topk(5, max by (host_name, system_device) (rate(system_disk_io_time_seconds_total[$__range])) )",
                         "instant": true,
                         "legendFormat": "{{host_name}} - {{system_device}}",
                         "range": false
@@ -3645,7 +3645,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "topk(5, sum by (site, host_name, network_interface_name) (rate(system_network_io_bytes_total[$__range])))",
+                        "expr": "topk(\n  5,\n  sum by (site, host_name, network_interface_name) (rate(system_network_io_bytes_total[$__range]))\n)",
                         "instant": true,
                         "legendFormat": "{{host_name}} - {{network_interface_name}}",
                         "range": false
@@ -3755,7 +3755,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "topk(5,\r\n  max by (host_name, network_interface_name) (rate(system_network_io_bytes_total[$__range])) / on(host_name, network_interface_name)\r\n  max by (host_name, network_interface_name) (system_network_bandwidth_limit_bytes)\r\n)",
+                        "expr": "topk(\n  5,\n  max by (host_name, network_interface_name) (rate(system_network_io_bytes_total[$__range]))\n  / on(host_name, network_interface_name)\n  max by (host_name, network_interface_name) (system_network_bandwidth_limit_bytes)\n)",
                         "instant": true,
                         "legendFormat": "{{host_name}} - {{network_interface_name}}",
                         "range": false
@@ -3972,7 +3972,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "bottomk(5,\r\n  label_join(\r\n    (\r\n      sum by (site, host_name, system_device) (\r\n        system_filesystem_usage_bytes{system_filesystem_state=\"free\"}\r\n      )\r\n      / ignoring(system_filesystem_state)\r\n      sum by (site, host_name, system_device) (\r\n        delta(system_filesystem_usage_bytes{system_filesystem_state=\"used\"}[$__range]) / $__range_s\r\n      )\r\n    ) \r\n    and ignoring(system_filesystem_state)\r\n    sum by (site, host_name, system_device) (\r\n      delta(system_filesystem_usage_bytes{system_filesystem_state=\"used\"}[$__range])\r\n    ) > 0,\r\n    \"id\", \":\", \"host_name\", \"system_device\"\r\n  )\r\n)",
+                        "expr": "bottomk(\n  5,\n  label_join(\n    (\n      sum by (site, host_name, system_device) (\n        system_filesystem_usage_bytes{system_filesystem_state=\"free\"}\n      )\n      / ignoring(system_filesystem_state)\n      sum by (site, host_name, system_device) (\n        delta(system_filesystem_usage_bytes{system_filesystem_state=\"used\"}[$__range]) / $__range_s\n      )\n    )\n    and ignoring(system_filesystem_state)\n    sum by (site, host_name, system_device) (\n      delta(system_filesystem_usage_bytes{system_filesystem_state=\"used\"}[$__range])\n    ) > 0,\n    \"id\", \":\", \"host_name\", \"system_device\"\n  )\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
