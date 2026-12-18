@@ -726,7 +726,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum_over_time(metricshub_host_up{host_name=\"$host_name\"}[$__range])\n/\ncount_over_time(metricshub_host_up{host_name=\"$host_name\"}[$__range])",
+                        "expr": "sum_over_time(metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}[$__range])\n/\ncount_over_time(metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}[$__range])",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -749,7 +749,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "min_over_time(\n  (\n    (metricshub_host_response_time_seconds{host_name=\"$host_name\"} > 0) * 1\n    or\n    (metricshub_host_response_time_seconds{host_name=\"$host_name\"} <= 0) * +Inf\n  )[$__range:1m]\n)",
+                        "expr": "min_over_time(\n  (\n    (metricshub_host_response_time_seconds{host_name=\"$host_name\", check!=\"authentication\"} > 0) * 1\n    or\n    (metricshub_host_response_time_seconds{host_name=\"$host_name\", check!=\"authentication\"} <= 0) * +Inf\n  )[$__range:1m]\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -773,7 +773,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "avg_over_time(metricshub_host_response_time_seconds{host_name=\"$host_name\"}[$__range])",
+                        "expr": "avg_over_time(\n  metricshub_host_response_time_seconds{host_name=\"$host_name\", check!=\"authentication\"}[$__range]\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "{{protocol}}",
@@ -797,7 +797,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max_over_time(metricshub_host_response_time_seconds{host_name=\"$host_name\"}[$__range])",
+                        "expr": "max_over_time(\n  metricshub_host_response_time_seconds{host_name=\"$host_name\", check!=\"authentication\"}[$__range]\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "{{protocol}}",
@@ -821,7 +821,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "metricshub_host_response_time_seconds{host_name=\"$host_name\"}",
+                        "expr": "metricshub_host_response_time_seconds{host_name=\"$host_name\", check!=\"authentication\"}",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "{{protocol}}",
@@ -845,7 +845,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "metricshub_host_up{host_name=\"$host_name\"}",
+                        "expr": "metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}",
                         "instant": false,
                         "legendFormat": "{{protocol}}",
                         "range": true
@@ -868,7 +868,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "metricshub_host_up{host_name=\"$host_name\"}",
+                        "expr": "metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -1055,6 +1055,14 @@
                         "agent_host_name 5": true,
                         "agent_host_name 6": true,
                         "agent_host_name 7": true,
+                        "check": true,
+                        "check 1": true,
+                        "check 2": true,
+                        "check 3": true,
+                        "check 4": true,
+                        "check 5": true,
+                        "check 6": true,
+                        "check 7": true,
                         "entityName 1": true,
                         "entityName 2": true,
                         "entityName 3": true,

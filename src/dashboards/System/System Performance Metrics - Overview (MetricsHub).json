@@ -1193,7 +1193,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(metricshub_host_up) by (host_name)",
+                        "expr": "sum(metricshub_host_up{check!=\"authentication\"}) by (host_name)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -1217,7 +1217,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(metricshub_host_up == 0) by (host_name)",
+                        "expr": "count by (host_name) (group by (host_name, protocol) (metricshub_host_up == 0))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -1360,7 +1360,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(metricshub_host_up) by (host_name) * 100 / count(metricshub_host_up) by (host_name)",
+                        "expr": "sum(metricshub_host_up{check!=\"authentication\"}) by (host_name) * 100\n/\ncount(metricshub_host_up{check!=\"authentication\"}) by (host_name)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "__auto",
@@ -1384,7 +1384,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(metricshub_host_up) by (host_name) * 100 / count(metricshub_host_up) by (host_name)",
+                        "expr": "sum(metricshub_host_up{check!=\"authentication\"}) by (host_name) * 100\n/\ncount(metricshub_host_up{check!=\"authentication\"}) by (host_name)",
                         "format": "table",
                         "instant": false,
                         "legendFormat": "__auto",
@@ -2268,7 +2268,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(count by (host_name) (metricshub_host_up{os_type=~\"$system\"} == 0))\nor\n(count by (host_name) (metricshub_host_up{os_type=~\"$system\"}) * 0)",
+                        "expr": "(\n  count by (host_name) (\n    group by (host_name, protocol) (metricshub_host_up{os_type=~\"$system\"} == 0)\n  )\n) or (count by (host_name) (metricshub_host_up{os_type=~\"$system\"}) * 0)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3271,7 +3271,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(metricshub_host_up{os_type=~\"$system\"} == 0)",
+                        "expr": "count(group by (host_name, protocol) (metricshub_host_up{os_type=~\"$system\"} == 0))",
                         "instant": false,
                         "interval": "",
                         "legendFormat": "__auto",

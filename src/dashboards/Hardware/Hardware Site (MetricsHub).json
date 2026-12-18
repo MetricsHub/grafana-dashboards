@@ -3171,7 +3171,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(count by (host_name) (metricshub_host_up{site=~\"$site\"} == 0))\nor\n(count by (host_name) (metricshub_host_up{site=~\"$site\"}) * 0)",
+                        "expr": "(count by (host_name) (group by (host_name, protocol) (metricshub_host_up{site=~\"$site\"} == 0)))\nor\n(count by (host_name) (metricshub_host_up{site=~\"$site\"}) * 0)",
                         "format": "table",
                         "instant": false,
                         "legendFormat": "__auto",
