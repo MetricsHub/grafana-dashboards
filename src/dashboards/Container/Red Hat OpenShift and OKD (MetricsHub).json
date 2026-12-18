@@ -10129,7 +10129,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "min by (host_name) (metricshub_host_up{host_name=\"$cluster\"})",
+                        "expr": "min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check!=\"authentication\"})",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -11439,7 +11439,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max by (host_name, protocol) (metricshub_host_response_time_seconds{host_name=\"$cluster\"})",
+                        "expr": "max by (host_name, protocol) (\n  metricshub_host_response_time_seconds{host_name=\"$cluster\", check!=\"authentication\"}\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "{{host_name}} ({{protocol}})",
