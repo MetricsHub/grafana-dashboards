@@ -880,6 +880,29 @@
                     "refId": "Status",
                     "hidden": false
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "spec": {
+                        "editorMode": "code",
+                        "exemplar": false,
+                        "expr": "min by (protocol) (metricshub_host_up{check=\"authentication\", host_name=\"$host_name\"})\nor\ngroup by (protocol) (metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}) * -1",
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false
+                      },
+                      "labels": {
+                        "grafana.app/export-label": "prometheus-1"
+                      }
+                    },
+                    "refId": "Credentials",
+                    "hidden": false
+                  }
                 }
               ],
               "transformations": [
@@ -912,6 +935,9 @@
                       },
                       "UP": {
                         "timeField": "Time"
+                      },
+                      "Credentials": {
+                        "timeField": "Time"
                       }
                     }
                   }
@@ -940,6 +966,23 @@
                         }
                       ],
                       "source": "Trend #Status"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "extractFields",
+                  "spec": {
+                    "options": {
+                      "delimiter": ",",
+                      "format": "json",
+                      "jsonPaths": [
+                        {
+                          "alias": "Credentials",
+                          "path": "value"
+                        }
+                      ],
+                      "source": "Trend #Credentials"
                     }
                   }
                 },
@@ -1038,6 +1081,7 @@
                     "options": {
                       "excludeByName": {
                         "Trend #Avg": true,
+                        "Trend #Credentials": true,
                         "Trend #Max": true,
                         "Trend #Min": true,
                         "Trend #Percentage": true,
@@ -1131,93 +1175,94 @@
                       },
                       "includeByName": {},
                       "indexByName": {
-                        "Average": 5,
-                        "Highest": 6,
-                        "Lowest": 4,
+                        "Average": 6,
+                        "Credentials": 2,
+                        "Highest": 7,
+                        "Lowest": 5,
                         "Status": 1,
-                        "Trend #A": 7,
-                        "Trend #Avg": 40,
-                        "Trend #Max": 18,
-                        "Trend #Min": 29,
-                        "Trend #Percentage": 51,
-                        "Trend #Status": 85,
-                        "Trend #UP": 2,
-                        "Up": 86,
-                        "Up Percentage": 3,
-                        "__name__ 1": 62,
-                        "__name__ 2": 63,
-                        "__name__ 3": 74,
-                        "agent_host_name 1": 8,
-                        "agent_host_name 2": 19,
-                        "agent_host_name 3": 30,
-                        "agent_host_name 4": 41,
-                        "agent_host_name 5": 52,
-                        "agent_host_name 6": 64,
-                        "agent_host_name 7": 75,
-                        "host_id 1": 9,
-                        "host_id 2": 20,
-                        "host_id 3": 31,
-                        "host_id 4": 42,
-                        "host_id 5": 53,
-                        "host_id 6": 65,
-                        "host_id 7": 76,
-                        "host_name 1": 10,
-                        "host_name 2": 21,
-                        "host_name 3": 32,
-                        "host_name 4": 43,
-                        "host_name 5": 54,
-                        "host_name 6": 66,
-                        "host_name 7": 77,
-                        "host_type 1": 11,
-                        "host_type 2": 22,
-                        "host_type 3": 33,
-                        "host_type 4": 44,
-                        "host_type 5": 55,
-                        "host_type 6": 67,
-                        "host_type 7": 78,
-                        "id 1": 12,
-                        "id 2": 23,
-                        "id 3": 34,
-                        "id 4": 45,
-                        "id 5": 56,
-                        "id 6": 68,
-                        "id 7": 79,
-                        "is_endpoint 1": 13,
-                        "is_endpoint 2": 24,
-                        "is_endpoint 3": 35,
-                        "is_endpoint 4": 46,
-                        "is_endpoint 5": 57,
-                        "is_endpoint 6": 69,
-                        "is_endpoint 7": 80,
-                        "location 1": 14,
-                        "location 2": 25,
-                        "location 3": 36,
-                        "location 4": 47,
-                        "location 5": 58,
-                        "location 6": 70,
-                        "location 7": 81,
-                        "name 1": 15,
-                        "name 2": 26,
-                        "name 3": 37,
-                        "name 4": 48,
-                        "name 5": 59,
-                        "name 6": 71,
-                        "name 7": 82,
-                        "os_type 1": 16,
-                        "os_type 2": 27,
-                        "os_type 3": 38,
-                        "os_type 4": 49,
-                        "os_type 5": 60,
-                        "os_type 6": 72,
-                        "os_type 7": 83,
+                        "Trend #A": 8,
+                        "Trend #Avg": 41,
+                        "Trend #Max": 19,
+                        "Trend #Min": 30,
+                        "Trend #Percentage": 52,
+                        "Trend #Status": 86,
+                        "Trend #UP": 3,
+                        "Up": 87,
+                        "Up Percentage": 4,
+                        "__name__ 1": 63,
+                        "__name__ 2": 64,
+                        "__name__ 3": 75,
+                        "agent_host_name 1": 9,
+                        "agent_host_name 2": 20,
+                        "agent_host_name 3": 31,
+                        "agent_host_name 4": 42,
+                        "agent_host_name 5": 53,
+                        "agent_host_name 6": 65,
+                        "agent_host_name 7": 76,
+                        "host_id 1": 10,
+                        "host_id 2": 21,
+                        "host_id 3": 32,
+                        "host_id 4": 43,
+                        "host_id 5": 54,
+                        "host_id 6": 66,
+                        "host_id 7": 77,
+                        "host_name 1": 11,
+                        "host_name 2": 22,
+                        "host_name 3": 33,
+                        "host_name 4": 44,
+                        "host_name 5": 55,
+                        "host_name 6": 67,
+                        "host_name 7": 78,
+                        "host_type 1": 12,
+                        "host_type 2": 23,
+                        "host_type 3": 34,
+                        "host_type 4": 45,
+                        "host_type 5": 56,
+                        "host_type 6": 68,
+                        "host_type 7": 79,
+                        "id 1": 13,
+                        "id 2": 24,
+                        "id 3": 35,
+                        "id 4": 46,
+                        "id 5": 57,
+                        "id 6": 69,
+                        "id 7": 80,
+                        "is_endpoint 1": 14,
+                        "is_endpoint 2": 25,
+                        "is_endpoint 3": 36,
+                        "is_endpoint 4": 47,
+                        "is_endpoint 5": 58,
+                        "is_endpoint 6": 70,
+                        "is_endpoint 7": 81,
+                        "location 1": 15,
+                        "location 2": 26,
+                        "location 3": 37,
+                        "location 4": 48,
+                        "location 5": 59,
+                        "location 6": 71,
+                        "location 7": 82,
+                        "name 1": 16,
+                        "name 2": 27,
+                        "name 3": 38,
+                        "name 4": 49,
+                        "name 5": 60,
+                        "name 6": 72,
+                        "name 7": 83,
+                        "os_type 1": 17,
+                        "os_type 2": 28,
+                        "os_type 3": 39,
+                        "os_type 4": 50,
+                        "os_type 5": 61,
+                        "os_type 6": 73,
+                        "os_type 7": 84,
                         "protocol": 0,
-                        "site 1": 17,
-                        "site 2": 28,
-                        "site 3": 39,
-                        "site 4": 50,
-                        "site 5": 61,
-                        "site 6": 73,
-                        "site 7": 84
+                        "site 1": 18,
+                        "site 2": 29,
+                        "site 3": 40,
+                        "site 4": 51,
+                        "site 5": 62,
+                        "site 6": 74,
+                        "site 7": 85
                       },
                       "renameByName": {
                         "Lowest": "",
@@ -1600,6 +1645,43 @@
                                 "color": "green",
                                 "index": 1,
                                 "text": "Up"
+                              }
+                            },
+                            "type": "value"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "custom.align",
+                        "value": "center"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Credentials"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "-1": {
+                                "color": "transparent",
+                                "index": 2,
+                                "text": "Not checked"
+                              },
+                              "0": {
+                                "color": "red",
+                                "index": 1,
+                                "text": "Refused"
+                              },
+                              "1": {
+                                "color": "green",
+                                "index": 0,
+                                "text": "Accepted"
                               }
                             },
                             "type": "value"
