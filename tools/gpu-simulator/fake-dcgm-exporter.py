@@ -135,6 +135,8 @@ FAULT_RATES = {
     "fabric": {},                       # a status, not a rate, handled in render()
     "lost": {},                         # the card falls off the bus, handled in render() and tick()
 }
+# The share of its clock a card with a thermal fault keeps. fake-vllm.py slows the server of that card by the same share.
+THERMAL_CLOCK = 0.74
 # A lost card reports normally for this long after the exporter starts, so the agent discovers it
 # before it disappears, as a real card that falls off the bus does.
 LOST_AFTER = 900
@@ -607,7 +609,7 @@ class FakeHost:
                     # Boosts with the load but never past the card's own maximum, which the old
                     # scaling did on busy cards. A hot card is held back below that.
                     clk = min(b * norm(load, 0.38), float(GEN[self.gen]["sm"]))
-                    put(ln, clk * (0.74 if fault == "thermal" else 1.0))
+                    put(ln, clk * (THERMAL_CLOCK if fault == "thermal" else 1.0))
                 elif n in MEM_USED:
                     # A job holds a share of this card's own memory for its lifetime.
                     share = self.mem_share(ln.labels, t)

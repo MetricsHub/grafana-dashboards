@@ -168,3 +168,225 @@
             port: 9412
             timeout: 30
         connectors: [ +NvidiaDCGMExporter ]
+
+#vLLM servers
+#
+# One resource per fake vLLM server, beside the resource of its host above. A resource has one HTTP port, and the two do not share one. Both carry the same host.name, which is what ties the tokens of a server to the GPUs of its host on a dashboard.
+#
+# gpuUuids lists the cards a server runs on. dev-nvidia-03 runs two servers on four cards each, so there the list is what tells their cards apart. Print these resources again after a change to the servers:
+#
+#   python fake-vllm.py --resources --port 8001
+#
+# Start the servers with an explicit port, because --fleet counts up from 8000 by default:
+#
+#   python fake-vllm.py --fleet --port 8001
+#
+# The agent needs the vLLM connector, which needs MetricsHub 3.9.09.
+
+      dev-nvidia-02-vllm:
+        attributes:
+          host.name: dev-nvidia-02
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8001
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-df3b5eba-f0a9-707b-1be0-4756e72635b5,GPU-4801ff7c-217b-0375-b27b-eb00da261937,GPU-de39a2bd-fd74-ad62-cd38-cd3fbba75027,GPU-42f66786-589c-e518-105d-0d4609ed5c22,GPU-4d325a6b-f92e-c3c1-eb98-064c82e2c1e3,GPU-49ecf55f-3e76-b50d-90cd-9b213d4b752d,GPU-ad31108e-0209-81e6-5c5e-bf187f722792,GPU-dd57a619-fb72-dafb-d086-95a41c2d14c1
+
+      dev-nvidia-03-vllm:
+        attributes:
+          host.name: dev-nvidia-03
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8002
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-03d9c95b-eb94-0354-c5e8-12433a1febd6,GPU-7b82435c-32bc-1a9c-659c-ce0229e3d04e,GPU-05e83e88-b898-f45d-a000-10e8f8263a99,GPU-d6981b5e-3bc1-1034-f73d-92dfc58957de
+
+      dev-nvidia-03-vllm-2:
+        attributes:
+          host.name: dev-nvidia-03
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8003
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-a2aea67d-c68b-e463-aa15-419c2826358c,GPU-3310fe51-c1b8-fc93-6c61-f7f05bac83c1,GPU-599c2c1b-8c21-e6dc-a2e6-d722500c72ae,GPU-28f0eebd-c568-4d29-847d-c122091bb38a
+
+      dev-nvidia-04-vllm:
+        attributes:
+          host.name: dev-nvidia-04
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8004
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-cbd09e33-2012-9386-1647-da526a5d7f73,GPU-6935609f-e9ef-3971-519d-8e4587bf5237,GPU-2554d9b4-f672-c09d-aa0f-bea170dfca9c,GPU-b33806e9-1156-2d1e-1cf2-d75a106695cd,GPU-f6e2af48-5e16-40aa-7aa3-03d60f915346,GPU-4eaedea8-6d27-9921-01fa-0887942be07a,GPU-46db7656-296f-1573-65d1-a21fe8f99520,GPU-113b5ac9-e9da-44da-b0f1-d225ba27f0d9
+
+      dev-nvidia-05-vllm:
+        attributes:
+          host.name: dev-nvidia-05
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8005
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-fd6de74b-815e-f31d-0092-bd479b04d01e,GPU-c9047506-c68b-08ed-a887-a4c500340c72,GPU-8b72115a-9688-f710-be45-07d1eb16a4e6,GPU-32f5495b-7100-6dc3-7523-2c3d6c92724b,GPU-b58dd9f6-2fa9-10c9-e564-eb920f2e771d,GPU-ee553334-19e7-4cb0-4f8d-d0d00a76e410,GPU-c4c9346c-4369-1495-4cf2-4e4cdc820bad,GPU-a15eb9a0-71b9-2687-9962-69ef610a11a8
+
+      dev-nvidia-06-vllm:
+        attributes:
+          host.name: dev-nvidia-06
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8006
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-360b24ed-ca74-c91d-cfab-c6ea04a097cd,GPU-0ab9a52b-d08d-0433-e1b1-fcb482d74bdf,GPU-1eecb5c9-074c-015f-130f-cccff8ff84af,GPU-fae1f49f-ddfd-67e7-2829-497518129bdf,GPU-6edf0997-def5-d38e-2e7e-225c3d990f8a,GPU-af2fb2e9-2fb9-5154-513e-eb48645f1d0d,GPU-0a85a5e1-49ac-a30b-1e8b-a193d78d01a1,GPU-c04b8dda-e38e-e239-ab4a-a18e7bab149b
+
+      dev-nvidia-07-vllm:
+        attributes:
+          host.name: dev-nvidia-07
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8007
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-8c796ab4-e710-01fb-ce05-3f0d088a990a,GPU-6ab12582-11b5-6cce-6224-962def2843a8,GPU-d7bdb9a6-8e73-abae-17b2-05c0a1740602,GPU-622a3722-3c32-08fe-0038-0c82f3a37805,GPU-c880907e-a18a-11b0-efa1-4d11ee33f393,GPU-a79ffd4d-3a9b-ad2c-31bf-699498538757,GPU-c3636080-26cf-16e3-d85a-ca58455f0be9,GPU-ccb021b3-9378-2c41-f620-0e21aadc0c5a
+
+      dev-nvidia-08-vllm:
+        attributes:
+          host.name: dev-nvidia-08
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8008
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-7c1627fb-f4e9-7251-0989-550122bd0d7a,GPU-224fc9d1-c483-68cd-4815-cab93bf4bb1e,GPU-b4169da7-4a71-1854-cf41-2b011922a362,GPU-4da80210-5347-6116-81cf-5b7cdd6b1ce3,GPU-58999c57-0725-bf88-cf45-92040916bfee,GPU-a41dadb5-e1bf-e9aa-1f55-74daed95f1fe,GPU-ea576b2e-fa2b-12ed-9a7d-ae4be0c42d2a,GPU-02b97448-6a34-a4e5-7b31-ad9b51c5e939
+
+      dev-nvidia-09-vllm:
+        attributes:
+          host.name: dev-nvidia-09
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8009
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-ddb6874b-a82c-a8af-f0ce-56457011a327,GPU-acb8e449-b5bd-4736-450d-cc8c07a60d46,GPU-68b5fc5e-faa6-5b13-3406-38d3cb92720b,GPU-7dd6406d-3783-c122-b1dc-218df050877c,GPU-faa296ad-ee15-1fa0-8d86-ce2fb549e699,GPU-619300c1-75f0-0317-6d01-22d070c47d83,GPU-31dbd7bd-cc8d-53ac-58ad-8c15a734ea6e,GPU-e77bcf0b-57f8-1f1e-1878-7db791bfbdc4
+
+      dev-nvidia-10-vllm:
+        attributes:
+          host.name: dev-nvidia-10
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8010
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-a6c723c0-bd06-c47a-1b04-659cdae3e13d,GPU-b08bf69a-29a2-78a6-6ddc-18d704e41f91,GPU-28824d6d-803b-a6cc-b5d6-35438607ae42,GPU-db467081-8b50-5856-3cea-b2a8961d7869,GPU-266c157f-afc5-aef2-c4f3-998b19e0c9b5,GPU-b0789328-8d02-9df6-5238-9f820bed6bcb,GPU-b6759178-c145-c5dd-950f-a3b184a34470,GPU-2819fa62-f6e7-59f3-6ad8-4a58e051f69f
+
+      dev-nvidia-11-vllm:
+        attributes:
+          host.name: dev-nvidia-11
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8011
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-44908b2f-cc4f-5967-6815-d560e315ecfe,GPU-e4a8c864-4d8b-f6bf-c320-1791446f8958,GPU-59327e64-f46a-0c02-ed4a-c4854e0d9db4,GPU-36ef5901-8c3c-e2db-f254-d5185b0ba97a,GPU-17152eed-fadf-8688-9c7d-492f1de2c8d8,GPU-602aaac6-d369-cce5-9b85-97fedd98dfcc,GPU-376a3a78-3120-7db1-0fce-0f84aed8f1d1,GPU-b7abc8c8-1452-f221-a221-7ae0ba1eb2ed
+
+      dev-nvidia-12-vllm:
+        attributes:
+          host.name: dev-nvidia-12
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8012
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-6307bc6c-e8a8-f7b5-522f-145c125e699d,GPU-3ea87e31-a363-0797-6494-222785d06aed,GPU-01dfbd64-c021-5c6b-7550-a628ad3529dd,GPU-6d31f246-f031-3d1a-5f6c-6a3c685e0553,GPU-15a47e5b-8864-d1bb-a578-98fce9085a2e,GPU-bc8e1c91-85af-5b92-52c4-98bc4d185d7e,GPU-aa54a58e-3bf6-9395-7304-adf779b32964,GPU-e3d0c2ef-40ca-7695-5f09-c68b8f9067da
+
+      dev-nvidia-13-vllm:
+        attributes:
+          host.name: dev-nvidia-13
+          host.type: linux
+        protocols:
+          http:
+            hostname: localhost
+            https: false
+            port: 8013
+            timeout: 30
+        additionalConnectors:
+          vLLM:
+            uses: vLLM
+            variables:
+              gpuUuids: GPU-05b36b0f-9fae-a5b8-58b6-a945ef518749,GPU-fc7bd8f0-66c2-4ace-7879-a689738df436,GPU-b5929d1c-b31c-9a38-eb07-da279ba82efe,GPU-521c6a03-6865-9367-3e27-6c2c1cb0f4b7,GPU-d8bdf0a9-5fe6-f828-99e8-245d8ed17920,GPU-80005de4-70bf-1fd6-cde4-8ebec762a770,GPU-24a53454-a3f1-c8e4-9a58-29108dec9ce0,GPU-77c17ee1-f9c2-086f-2415-a657234cd7b1
