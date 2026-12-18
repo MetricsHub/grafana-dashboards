@@ -13,7 +13,7 @@ See which models handle the traffic, which servers keep requests waiting, and ho
 
 - **Grafana 13.0.1 or later.**
 - **MetricsHub Enterprise 3.9.09 or later**, with the vLLM connector (and NvidiaDCGMExporter for the GPU panels).
-- **vLLM 0.27.1 or later**, with its `/metrics` endpoint reachable from MetricsHub.
+- **vLLM 0.27.1 or later**, with its `/metrics` endpoint reachable from MetricsHub. Refused requests need vLLM 0.32.0 or later: an older server does not count them, so its Requests Refused and Admission Rejections panels stay empty and its refused requests are never a problem.
 - **Prometheus** receiving the MetricsHub metrics, with a Prometheus data source configured in Grafana.
 
 **`gpuUuids` and electricity pricing are optional.** Requests, tokens and response times work without them. They're worth adding for a fuller picture:
