@@ -6048,7 +6048,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "min by (protocol) (metricshub_host_up{check=\"authentication\", site=\"$site\", host_name=\"$host_name\"})\nor\ngroup by (protocol) (\n  metricshub_host_up{check!=\"authentication\", site=\"$site\", host_name=\"$host_name\"}\n) * -1",
+                        "expr": "min by (protocol) (metricshub_host_up{check=\"authentication\", site=\"$site\", host_name=\"$host_name\"})\nor\ngroup by (protocol) (\n  metricshub_host_up{check!=\"authentication\", protocol=~\"ping|oscommand\", site=\"$site\", host_name=\"$host_name\"}\n) * -2\nor\ngroup by (protocol) (\n  metricshub_host_up{check!=\"authentication\", site=\"$site\", host_name=\"$host_name\"}\n) * -1",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6841,10 +6841,15 @@
                         "value": [
                           {
                             "options": {
+                              "-2": {
+                                "color": "transparent",
+                                "index": 3,
+                                "text": "N/A"
+                              },
                               "-1": {
                                 "color": "transparent",
                                 "index": 2,
-                                "text": "Not checked"
+                                "text": "No verdict"
                               },
                               "0": {
                                 "color": "red",
