@@ -1543,6 +1543,10 @@
                                 "index": 7,
                                 "text": "JMX"
                               },
+                              "oscommand": {
+                                "index": 8,
+                                "text": "OS Command"
+                              },
                               "ping": {
                                 "index": 0,
                                 "text": "Ping"
