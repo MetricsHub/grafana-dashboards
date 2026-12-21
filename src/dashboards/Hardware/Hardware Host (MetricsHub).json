@@ -6863,6 +6863,17 @@
                               }
                             },
                             "type": "value"
+                          },
+                          {
+                            "options": {
+                              "match": "null+nan",
+                              "result": {
+                                "color": "transparent",
+                                "index": 4,
+                                "text": "No verdict"
+                              }
+                            },
+                            "type": "special"
                           }
                         ]
                       },
