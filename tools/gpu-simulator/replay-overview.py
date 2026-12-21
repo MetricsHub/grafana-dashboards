@@ -1,4 +1,4 @@
-"""Replay the NVIDIA GPUs Overview queries with Python 3 and promtool from Prometheus 3.
+"""Replay queries of the NVIDIA GPUs Overview and NVIDIA GPU dashboards with Python 3 and promtool from Prometheus 3.
 
 Run python tools/gpu-simulator/replay-overview.py [--promtool PATH].
 The samples represent the metrics published by the MetricsHub connector.
@@ -11,7 +11,9 @@ import subprocess
 import tempfile
 
 
-OVERVIEW = Path(__file__).resolve().parents[2] / "src/dashboards/Nvidia/NVIDIA GPUs Overview (MetricsHub).json"
+DASHBOARDS = Path(__file__).resolve().parents[2] / "src/dashboards/Nvidia"
+OVERVIEW = DASHBOARDS / "NVIDIA GPUs Overview (MetricsHub).json"
+GPU = DASHBOARDS / "NVIDIA GPU (MetricsHub).json"
 
 
 def query(panels, panel_id, ref_id="A"):
@@ -21,7 +23,7 @@ def query(panels, panel_id, ref_id="A"):
 
 def check(target, *samples, host=".*"):
     expr = target["expr"].replace("$__range", "10m").replace("$__rate_interval", "10m")
-    expr = expr.replace("$host_name", host).replace("$gpu_model", ".*")
+    expr = expr.replace("$host_name", host).replace("$gpu_model", ".*").replace("$model_hosts", ".*")
     return {"expr": expr, "eval_time": "10m", "exp_samples": list(samples)}
 
 
@@ -125,12 +127,78 @@ def carbon_replay(panels):
     }
 
 
+def alert_replay(panels, gpu_panels):
+    dcgm = 'connector_id="NvidiaDCGMExporter",'
+    series = [
+        {"series": f'ALERTS{{host_name="gpu-host",alertstate="firing",{labels}}}', "values": "1+0x10"}
+        for labels in (
+            # The aggregated rules drop connector_id and hw_gpu_index.
+            'alertname="MetricsHub-GPU-XidErrors-Warning",severity="warning",id="gpu-0",name="GPU 0"',
+            'alertname="MetricsHub-GPU-XidErrors-Warning",severity="warning",id="gpu-1",name="GPU 1"',
+            'alertname="MetricsHub-GPU-MemoryErrors-Critical",severity="critical",id="gpu-2-mig-13",name="GPU 2 (MIG 13)"',
+            'alertname="MetricsHub-NVLink-Port-Errors-Critical",severity="critical",id="nvswitch11-port28"',
+            f'{dcgm}alertname="MetricsHub-NVLink-Switch-TemperatureRising-Warning",severity="warning",id="nvswitch11",name="NVSwitch 11"',
+            # Not GPU alerts.
+            'connector_id="DellOpenManage",alertname="MetricsHub-Hardware-Fan-Speed-Critical",severity="critical",id="1",name="Fan 1"',
+            'alertname="MetricsHub-System-Memory-Critical",severity="critical"',
+        )
+    ]
+    problems = [
+        sample('hw_gpu_index="0",problem="GPU-XidErrors-Warning",detail="GPU 0"', 1),
+        sample('hw_gpu_index="1",problem="GPU-XidErrors-Warning",detail="GPU 1"', 1),
+        sample('hw_gpu_index="2",problem="GPU-MemoryErrors-Critical",detail="GPU 2 (MIG 13)"', 2),
+        sample('problem="NVLink-Port-Errors-Critical",detail="nvswitch11-port28"', 2),
+        sample('problem="NVLink-Switch-TemperatureRising-Warning",detail="NVSwitch 11"', 1),
+    ]
+    return {
+        "name": "Alerts of the GPU and NVLink rules",
+        "interval": "1m",
+        "input_series": series,
+        "promql_expr_test": [
+            check(query(panels, 46), sample("", 2)),  # Critical
+            check(query(panels, 47), sample("", 3)),  # Warning
+            check(query(gpu_panels, 10), sample("", 2), host="gpu-host"),  # Critical
+            check(query(gpu_panels, 11), sample("", 3), host="gpu-host"),  # Warning
+            check(query(gpu_panels, 13, "Problems"), *problems, host="gpu-host"),
+        ],
+    }
+
+
+def gpu_variable_replay(gpu_dashboard):
+    # GPU 2 reports through its two instances only, and the links of the Overview must still find it.
+    variable = next(v["spec"] for v in gpu_dashboard["spec"]["variables"] if v["spec"]["name"] == "gpu")
+    expr = variable["query"]["spec"]["query"].removeprefix("query_result(").removesuffix(")")
+    series = [
+        {
+            "series": 'hw_status{connector_id="NvidiaDCGMExporter",host_name="gpu-host",hw_type="gpu",state="present",'
+                      f'hw_gpu_index="{index}",hw_gpu_nvidia_mig_instance_id="{instance}"}}',
+            "values": "1+0x10",
+        }
+        for index, instance in (("0", ""), ("2", "13"), ("2", "5"))
+    ]
+    return {
+        "name": "GPU variable with an instance-only MIG card",
+        "interval": "1m",
+        "input_series": series,
+        "promql_expr_test": [
+            check({"expr": expr}, sample('hw_gpu_index="0"', 1), sample('hw_gpu_index="2"', 2), host="gpu-host"),
+        ],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--promtool", default="promtool", help="Path to the Prometheus promtool executable")
     args = parser.parse_args()
     panels = json.loads(OVERVIEW.read_bytes())["spec"]["elements"]
-    tests = [mig_replay(panels), mig_replacement_replay(panels), carbon_replay(panels)]
+    gpu_dashboard = json.loads(GPU.read_bytes())
+    tests = [
+        mig_replay(panels),
+        mig_replacement_replay(panels),
+        carbon_replay(panels),
+        alert_replay(panels, gpu_dashboard["spec"]["elements"]),
+        gpu_variable_replay(gpu_dashboard),
+    ]
     with tempfile.NamedTemporaryFile(mode="w", suffix=".yml", delete=False) as test_file:
         json.dump({"tests": tests}, test_file)
     try:

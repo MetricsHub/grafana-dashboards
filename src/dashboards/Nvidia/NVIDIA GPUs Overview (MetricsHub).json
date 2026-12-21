@@ -406,7 +406,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\n  count(ALERTS{connector_id=\"NvidiaDCGMExporter\", alertstate=\"firing\", severity=\"critical\", alertname=~\"MetricsHub-(GPU|Hardware).*\", alertname!~\"MetricsHub-Hardware-Device-Status-.*\", host_name=~\"$model_hosts\"})\n  or vector(0)\n)\n+ on()\n(\n  sum(\n    max by (host_name, id) (\n      hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"failed\"} == 1\n    )\n  )\n  or vector(0)\n)\n+ on()\n(\n  sum(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"other_device\", device_type=\"NVSwitch\", host_name=~\"$model_hosts\", state=\"failed\"} == 1)\n  or vector(0)\n)\n+ on()\n(\n  sum(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"network\", device_type=\"NVLink\", host_name=~\"$model_hosts\", state=\"failed\"} == 1)\n  or vector(0)\n)",
+                        "expr": "(\n  count(ALERTS{connector_id=~\"NvidiaDCGMExporter|\", alertstate=\"firing\", severity=\"critical\", alertname=~\"MetricsHub-(GPU|NVLink|Hardware).*\", alertname!~\"MetricsHub-Hardware-Device-Status-.*\", host_name=~\"$model_hosts\"})\n  or vector(0)\n)\n+ on()\n(\n  sum(\n    max by (host_name, id) (\n      hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"failed\"} == 1\n    )\n  )\n  or vector(0)\n)\n+ on()\n(\n  sum(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"other_device\", device_type=\"NVSwitch\", host_name=~\"$model_hosts\", state=\"failed\"} == 1)\n  or vector(0)\n)\n+ on()\n(\n  sum(hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"network\", device_type=\"NVLink\", host_name=~\"$model_hosts\", state=\"failed\"} == 1)\n  or vector(0)\n)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Critical",
@@ -499,7 +499,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\n  count(ALERTS{connector_id=\"NvidiaDCGMExporter\", alertstate=\"firing\", severity=\"warning\", alertname=~\"MetricsHub-(GPU|Hardware).*\", alertname!~\"MetricsHub-Hardware-Device-Status-.*\", host_name=~\"$model_hosts\"})\n  or vector(0)\n)\n+ on()\n(\n  sum(\n    max by (host_name, id) (\n      hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"degraded\"} == 1\n    )\n  )\n  or vector(0)\n)\n+ on()\n(\n  sum(\n    max by (host_name, id) (\n      hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=~\"other_device|network|temperature\", device_type=~\"NVSwitch|NVLink\", host_name=~\"$model_hosts\", state=~\"degraded|predicted_failure\"} == 1\n    )\n  )\n  or vector(0)\n)",
+                        "expr": "(\n  count(ALERTS{connector_id=~\"NvidiaDCGMExporter|\", alertstate=\"firing\", severity=\"warning\", alertname=~\"MetricsHub-(GPU|NVLink|Hardware).*\", alertname!~\"MetricsHub-Hardware-Device-Status-.*\", host_name=~\"$model_hosts\"})\n  or vector(0)\n)\n+ on()\n(\n  sum(\n    max by (host_name, id) (\n      hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=\"gpu\", hw_gpu_subsystem!=\"\", host_name=~\"$host_name\", hw_gpu_model=~\"$gpu_model\", state=\"degraded\"} == 1\n    )\n  )\n  or vector(0)\n)\n+ on()\n(\n  sum(\n    max by (host_name, id) (\n      hw_status{connector_id=\"NvidiaDCGMExporter\", hw_type=~\"other_device|network|temperature\", device_type=~\"NVSwitch|NVLink\", host_name=~\"$model_hosts\", state=~\"degraded|predicted_failure\"} == 1\n    )\n  )\n  or vector(0)\n)",
                         "instant": false,
                         "interval": "1m",
                         "legendFormat": "Warning",
@@ -958,7 +958,7 @@
             "version": "13.0.1",
             "spec": {
               "options": {
-                "alertInstanceLabelFilter": "alertname=~\"MetricsHub-(GPU|Hardware).*\", connector_id=\"NvidiaDCGMExporter\", host_name=~\"${model_hosts:regex}\"",
+                "alertInstanceLabelFilter": "alertname=~\"MetricsHub-(GPU|NVLink|Hardware).*\", connector_id=~\"NvidiaDCGMExporter|\", host_name=~\"${model_hosts:regex}\"",
                 "alertName": "",
                 "dashboardAlerts": false,
                 "groupBy": [],
