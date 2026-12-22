@@ -20,7 +20,7 @@ Links at the top return to **LLM Inference Overview** or open the host's GPU, sy
 
 Start here to check the server's setup and health. The top tiles show its AI model, number of engines, configured GPUs and GPU model.
 
-- **Last Collect** shows when metrics last arrived. **Connector** reports monitoring status shared by servers on the same host, so a failure may concern another endpoint.
+- **Last Collect** shows when metrics last arrived. **Connector** reports the monitoring status of this server. Older agents share it between the servers of one host, so a failure may concern another endpoint.
 - **KV Cache Capacity** shows the total cache space for active requests, measured in tokens across all engines.
 
 ## Current Issues

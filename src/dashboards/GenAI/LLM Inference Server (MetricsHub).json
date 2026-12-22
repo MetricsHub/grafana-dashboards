@@ -474,7 +474,7 @@
         "spec": {
           "id": 6,
           "title": "Connector",
-          "description": "Whether MetricsHub reaches the metrics page of the server.\n\nThis is the status of the connector on the host. Two servers of one host share it, so it can read Failed for a server that answers.\n\nStale: the server was seen in the selected period and its connector reports nothing now.",
+          "description": "Whether MetricsHub reaches the metrics page of the server.\n\nOlder agents report one status for all the servers of a host, so it can show the status of another server.\n\nStale: the server was seen in the selected period and its connector reports nothing now.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -490,7 +490,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max(metricshub_connector_status{host_name=\"$host_name\", state=\"ok\"} and on (connector_id, host_name) last_over_time(gen_ai_server_request_running{host_name=\"$host_name\", server_port=\"$server_port\"}[$__range]))\nor on () (0 * max(last_over_time(gen_ai_server_request_running{host_name=\"$host_name\", server_port=\"$server_port\"}[$__range])) - 1)",
+                        "expr": "max(metricshub_connector_status{host_name=\"$host_name\", server_port=~\"$server_port|\", state=\"ok\"} and on (connector_id, host_name) last_over_time(gen_ai_server_request_running{host_name=\"$host_name\", server_port=\"$server_port\"}[$__range]))\nor on () (0 * max(last_over_time(gen_ai_server_request_running{host_name=\"$host_name\", server_port=\"$server_port\"}[$__range])) - 1)",
                         "instant": true,
                         "legendFormat": "Connector",
                         "range": false
