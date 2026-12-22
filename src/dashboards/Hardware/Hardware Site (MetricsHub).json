@@ -3030,7 +3030,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "last_over_time(timestamp(metricshub_host_up{site=~\"$site\"})[6h:])",
+                        "expr": "max without (check, connector_id, protocol, server_port) (\n  last_over_time(timestamp(metricshub_host_up{site=~\"$site\"})[6h:])\n)",
                         "format": "table",
                         "instant": true,
                         "interval": "",
