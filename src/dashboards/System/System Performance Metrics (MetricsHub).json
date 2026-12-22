@@ -726,7 +726,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum_over_time(metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}[$__range])\n/\ncount_over_time(metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}[$__range])",
+                        "expr": "sum by (protocol) (\n  sum_over_time(metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}[$__range])\n)\n/\nsum by (protocol) (\n  count_over_time(metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}[$__range])\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -845,7 +845,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}",
+                        "expr": "min by (protocol) (metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"})",
                         "instant": false,
                         "legendFormat": "{{protocol}}",
                         "range": true
@@ -868,7 +868,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}",
+                        "expr": "min by (protocol) (metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"})",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -878,6 +878,52 @@
                       }
                     },
                     "refId": "Status",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "spec": {
+                        "editorMode": "code",
+                        "exemplar": false,
+                        "expr": "min by (protocol) (metricshub_host_up{check=\"authentication\", host_name=\"$host_name\"})\nor\ngroup by (protocol) (\n  metricshub_host_up{check!=\"authentication\", protocol=~\"ping|oscommand\", host_name=\"$host_name\"}\n) * -2\nor\ngroup by (protocol) (metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}) * -1",
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false
+                      },
+                      "labels": {
+                        "grafana.app/export-label": "prometheus-1"
+                      }
+                    },
+                    "refId": "Credentials",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "spec": {
+                        "editorMode": "code",
+                        "exemplar": false,
+                        "expr": "label_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"ping\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"N/A\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"oscommand\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"Local\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"wmi\", host_name=\"$host_name\"}\n    and on (host_name)\n    label_replace(\n      metricshub_host_up{check!=\"authentication\", protocol=\"wmi\", host_name=\"$host_name\"},\n      \"host_name\", \"$1\", \"agent_host_name\", \"(.+)\"\n    )\n  ),\n  \"server_port\", \"Local\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"wmi\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"135 + dynamic\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"ipmi\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"623\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  count by (protocol) (\n    group by (protocol, server_port) (\n      metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n    )\n  ) > 1,\n  \"server_port\", \"Multiple\", \"\", \"\"\n)\nor on (protocol)\ngroup by (protocol, server_port) (\n  metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n)",
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false
+                      },
+                      "labels": {
+                        "grafana.app/export-label": "prometheus-1"
+                      }
+                    },
+                    "refId": "Port",
                     "hidden": false
                   }
                 }
@@ -912,6 +958,12 @@
                       },
                       "UP": {
                         "timeField": "Time"
+                      },
+                      "Credentials": {
+                        "timeField": "Time"
+                      },
+                      "Port": {
+                        "timeField": "Time"
                       }
                     }
                   }
@@ -940,6 +992,23 @@
                         }
                       ],
                       "source": "Trend #Status"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "extractFields",
+                  "spec": {
+                    "options": {
+                      "delimiter": ",",
+                      "format": "json",
+                      "jsonPaths": [
+                        {
+                          "alias": "Credentials",
+                          "path": "value"
+                        }
+                      ],
+                      "source": "Trend #Credentials"
                     }
                   }
                 },
@@ -1038,9 +1107,11 @@
                     "options": {
                       "excludeByName": {
                         "Trend #Avg": true,
+                        "Trend #Credentials": true,
                         "Trend #Max": true,
                         "Trend #Min": true,
                         "Trend #Percentage": true,
+                        "Trend #Port": true,
                         "Trend #Status": true,
                         "Trend #UP": false,
                         "__name__": true,
@@ -1131,93 +1202,95 @@
                       },
                       "includeByName": {},
                       "indexByName": {
-                        "Average": 5,
-                        "Highest": 6,
-                        "Lowest": 4,
-                        "Status": 1,
-                        "Trend #A": 7,
-                        "Trend #Avg": 40,
-                        "Trend #Max": 18,
-                        "Trend #Min": 29,
-                        "Trend #Percentage": 51,
-                        "Trend #Status": 85,
-                        "Trend #UP": 2,
-                        "Up": 86,
-                        "Up Percentage": 3,
-                        "__name__ 1": 62,
-                        "__name__ 2": 63,
-                        "__name__ 3": 74,
-                        "agent_host_name 1": 8,
-                        "agent_host_name 2": 19,
-                        "agent_host_name 3": 30,
-                        "agent_host_name 4": 41,
-                        "agent_host_name 5": 52,
-                        "agent_host_name 6": 64,
-                        "agent_host_name 7": 75,
-                        "host_id 1": 9,
-                        "host_id 2": 20,
-                        "host_id 3": 31,
-                        "host_id 4": 42,
-                        "host_id 5": 53,
-                        "host_id 6": 65,
-                        "host_id 7": 76,
-                        "host_name 1": 10,
-                        "host_name 2": 21,
-                        "host_name 3": 32,
-                        "host_name 4": 43,
-                        "host_name 5": 54,
-                        "host_name 6": 66,
-                        "host_name 7": 77,
-                        "host_type 1": 11,
-                        "host_type 2": 22,
-                        "host_type 3": 33,
-                        "host_type 4": 44,
-                        "host_type 5": 55,
-                        "host_type 6": 67,
-                        "host_type 7": 78,
-                        "id 1": 12,
-                        "id 2": 23,
-                        "id 3": 34,
-                        "id 4": 45,
-                        "id 5": 56,
-                        "id 6": 68,
-                        "id 7": 79,
-                        "is_endpoint 1": 13,
-                        "is_endpoint 2": 24,
-                        "is_endpoint 3": 35,
-                        "is_endpoint 4": 46,
-                        "is_endpoint 5": 57,
-                        "is_endpoint 6": 69,
-                        "is_endpoint 7": 80,
-                        "location 1": 14,
-                        "location 2": 25,
-                        "location 3": 36,
-                        "location 4": 47,
-                        "location 5": 58,
-                        "location 6": 70,
-                        "location 7": 81,
-                        "name 1": 15,
-                        "name 2": 26,
-                        "name 3": 37,
-                        "name 4": 48,
-                        "name 5": 59,
-                        "name 6": 71,
-                        "name 7": 82,
-                        "os_type 1": 16,
-                        "os_type 2": 27,
-                        "os_type 3": 38,
-                        "os_type 4": 49,
-                        "os_type 5": 60,
-                        "os_type 6": 72,
-                        "os_type 7": 83,
+                        "Average": 7,
+                        "Credentials": 3,
+                        "Highest": 8,
+                        "Lowest": 6,
+                        "Status": 2,
+                        "Trend #A": 9,
+                        "Trend #Avg": 42,
+                        "Trend #Max": 20,
+                        "Trend #Min": 31,
+                        "Trend #Percentage": 53,
+                        "Trend #Status": 87,
+                        "Trend #UP": 4,
+                        "Up": 88,
+                        "Up Percentage": 5,
+                        "__name__ 1": 64,
+                        "__name__ 2": 65,
+                        "__name__ 3": 76,
+                        "agent_host_name 1": 10,
+                        "agent_host_name 2": 21,
+                        "agent_host_name 3": 32,
+                        "agent_host_name 4": 43,
+                        "agent_host_name 5": 54,
+                        "agent_host_name 6": 66,
+                        "agent_host_name 7": 77,
+                        "host_id 1": 11,
+                        "host_id 2": 22,
+                        "host_id 3": 33,
+                        "host_id 4": 44,
+                        "host_id 5": 55,
+                        "host_id 6": 67,
+                        "host_id 7": 78,
+                        "host_name 1": 12,
+                        "host_name 2": 23,
+                        "host_name 3": 34,
+                        "host_name 4": 45,
+                        "host_name 5": 56,
+                        "host_name 6": 68,
+                        "host_name 7": 79,
+                        "host_type 1": 13,
+                        "host_type 2": 24,
+                        "host_type 3": 35,
+                        "host_type 4": 46,
+                        "host_type 5": 57,
+                        "host_type 6": 69,
+                        "host_type 7": 80,
+                        "id 1": 14,
+                        "id 2": 25,
+                        "id 3": 36,
+                        "id 4": 47,
+                        "id 5": 58,
+                        "id 6": 70,
+                        "id 7": 81,
+                        "is_endpoint 1": 15,
+                        "is_endpoint 2": 26,
+                        "is_endpoint 3": 37,
+                        "is_endpoint 4": 48,
+                        "is_endpoint 5": 59,
+                        "is_endpoint 6": 71,
+                        "is_endpoint 7": 82,
+                        "location 1": 16,
+                        "location 2": 27,
+                        "location 3": 38,
+                        "location 4": 49,
+                        "location 5": 60,
+                        "location 6": 72,
+                        "location 7": 83,
+                        "name 1": 17,
+                        "name 2": 28,
+                        "name 3": 39,
+                        "name 4": 50,
+                        "name 5": 61,
+                        "name 6": 73,
+                        "name 7": 84,
+                        "os_type 1": 18,
+                        "os_type 2": 29,
+                        "os_type 3": 40,
+                        "os_type 4": 51,
+                        "os_type 5": 62,
+                        "os_type 6": 74,
+                        "os_type 7": 85,
                         "protocol": 0,
-                        "site 1": 17,
-                        "site 2": 28,
-                        "site 3": 39,
-                        "site 4": 50,
-                        "site 5": 61,
-                        "site 6": 73,
-                        "site 7": 84
+                        "server_port": 1,
+                        "site 1": 19,
+                        "site 2": 30,
+                        "site 3": 41,
+                        "site 4": 52,
+                        "site 5": 63,
+                        "site 6": 75,
+                        "site 7": 86
                       },
                       "renameByName": {
                         "Lowest": "",
@@ -1227,6 +1300,7 @@
                         "Up Percentage": "",
                         "name": "",
                         "protocol": "Protocol",
+                        "server_port": "Port",
                         "site 2": ""
                       }
                     }
@@ -1498,6 +1572,10 @@
                                 "index": 7,
                                 "text": "JMX"
                               },
+                              "oscommand": {
+                                "index": 8,
+                                "text": "OS Command"
+                              },
                               "ping": {
                                 "index": 0,
                                 "text": "Ping"
@@ -1533,6 +1611,53 @@
                           "fixedColor": "transparent",
                           "mode": "fixed"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Port"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "string"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "auto"
+                        }
+                      },
+                      {
+                        "id": "custom.align",
+                        "value": "center"
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "match": "null+nan",
+                              "result": {
+                                "index": 0,
+                                "text": "Unknown"
+                              }
+                            },
+                            "type": "special"
+                          },
+                          {
+                            "options": {
+                              "match": "empty",
+                              "result": {
+                                "index": 1,
+                                "text": "Unknown"
+                              }
+                            },
+                            "type": "special"
+                          }
+                        ]
                       }
                     ]
                   },
@@ -1603,6 +1728,59 @@
                               }
                             },
                             "type": "value"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "custom.align",
+                        "value": "center"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Credentials"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "-2": {
+                                "color": "transparent",
+                                "index": 3,
+                                "text": "N/A"
+                              },
+                              "-1": {
+                                "color": "transparent",
+                                "index": 2,
+                                "text": "No verdict"
+                              },
+                              "0": {
+                                "color": "red",
+                                "index": 1,
+                                "text": "Refused"
+                              },
+                              "1": {
+                                "color": "green",
+                                "index": 0,
+                                "text": "Accepted"
+                              }
+                            },
+                            "type": "value"
+                          },
+                          {
+                            "options": {
+                              "match": "null+nan",
+                              "result": {
+                                "color": "transparent",
+                                "index": 4,
+                                "text": "No verdict"
+                              }
+                            },
+                            "type": "special"
                           }
                         ]
                       },
