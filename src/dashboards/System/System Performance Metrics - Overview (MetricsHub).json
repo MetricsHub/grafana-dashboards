@@ -1532,7 +1532,7 @@
                         "version": 22
                       },
                       "renameByName": {
-                        "Trend #ProtocolUpPct": "Protocols Availability (%)",
+                        "Trend #ProtocolUpPct": "Protocol Connectivity (%)",
                         "Value #CPU": "CPU Usage",
                         "Value #CriticalAlerts": "Critical Alerts",
                         "Value #Generic": "Uptime",
