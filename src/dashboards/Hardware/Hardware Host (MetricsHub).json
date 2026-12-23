@@ -5883,7 +5883,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (protocol) (\n  sum_over_time(metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}[$__range])\n)\n/\nsum by (protocol) (\n  count_over_time(metricshub_host_up{host_name=\"$host_name\", check!=\"authentication\"}[$__range])\n)",
+                        "expr": "(\n  avg_over_time(\n    (\n      min by (protocol) (\n        metricshub_host_up{site=\"$site\", host_name=\"$host_name\", check!=\"authentication\"}\n      )\n    )[$__range:1m]\n  )\n  and\n  max_over_time(\n    (\n      count by (protocol) (\n        group by (protocol, server_port) (\n          metricshub_host_up{site=\"$site\", host_name=\"$host_name\", check!=\"authentication\", server_port!=\"\"}\n        )\n      )\n    )[$__range:1m]\n  ) > 1\n)\nor\n(\n  sum by (protocol) (\n    sum_over_time(\n      metricshub_host_up{site=\"$site\", host_name=\"$host_name\", check!=\"authentication\"}[$__range]\n    )\n  )\n  /\n  sum by (protocol) (\n    count_over_time(\n      metricshub_host_up{site=\"$site\", host_name=\"$host_name\", check!=\"authentication\"}[$__range]\n    )\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -5906,7 +5906,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "min_over_time(\n  (\n    (metricshub_host_response_time_seconds{host_name=\"$host_name\", check!=\"authentication\"} > 0) * 1\n    or\n    (metricshub_host_response_time_seconds{host_name=\"$host_name\", check!=\"authentication\"} <= 0) * +Inf\n  )[$__range:1m]\n)",
+                        "expr": "min by (protocol) (\n  min_over_time(\n    (\n      (\n        metricshub_host_response_time_seconds{site=\"$site\", host_name=\"$host_name\", check!=\"authentication\"} > 0\n      ) * 1\n      or\n      (\n        metricshub_host_response_time_seconds{site=\"$site\", host_name=\"$host_name\", check!=\"authentication\"} <= 0\n      ) * +Inf\n    )[$__range:1m]\n  )\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -5930,7 +5930,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "avg_over_time(\n  metricshub_host_response_time_seconds{host_name=\"$host_name\", check!=\"authentication\"}[$__range]\n)",
+                        "expr": "sum by (protocol) (\n  sum_over_time(\n    metricshub_host_response_time_seconds{site=\"$site\", host_name=\"$host_name\", check!=\"authentication\"}[$__range]\n  )\n)\n/\nsum by (protocol) (\n  count_over_time(\n    metricshub_host_response_time_seconds{site=\"$site\", host_name=\"$host_name\", check!=\"authentication\"}[$__range]\n  )\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "{{protocol}}",
@@ -5954,7 +5954,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max_over_time(\n  metricshub_host_response_time_seconds{host_name=\"$host_name\", check!=\"authentication\"}[$__range]\n)",
+                        "expr": "max by (protocol) (\n  max_over_time(\n    metricshub_host_response_time_seconds{site=\"$site\", host_name=\"$host_name\", check!=\"authentication\"}[$__range]\n  )\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "{{protocol}}",
@@ -5978,7 +5978,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "metricshub_host_response_time_seconds{host_name=\"$host_name\", check!=\"authentication\"}",
+                        "expr": "max by (protocol) (\n  metricshub_host_response_time_seconds{site=\"$site\", host_name=\"$host_name\", check!=\"authentication\"}\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "{{protocol}}",
@@ -6071,7 +6071,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "label_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"ping\", site=\"$site\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"N/A\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"oscommand\", site=\"$site\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"Local\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"wmi\", site=\"$site\", host_name=\"$host_name\"}\n    and on (host_name)\n    label_replace(\n      metricshub_host_up{check!=\"authentication\", protocol=\"wmi\", site=\"$site\", host_name=\"$host_name\"},\n      \"host_name\", \"$1\", \"agent_host_name\", \"(.+)\"\n    )\n  ),\n  \"server_port\", \"Local\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"wmi\", site=\"$site\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"135 + dynamic\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"ipmi\", site=\"$site\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"623\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  count by (protocol) (\n    group by (protocol, server_port) (\n      metricshub_host_up{check!=\"authentication\", site=\"$site\", host_name=\"$host_name\"}\n    )\n  ) > 1,\n  \"server_port\", \"Multiple\", \"\", \"\"\n)\nor on (protocol)\ngroup by (protocol, server_port) (\n  metricshub_host_up{check!=\"authentication\", site=\"$site\", host_name=\"$host_name\"}\n)",
+                        "expr": "label_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"ping\", site=\"$site\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"N/A\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"oscommand\", site=\"$site\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"Local\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"wmi\", site=\"$site\", host_name=\"$host_name\", host_name=~\"(?i)localhost|127[.][0-9]+[.][0-9]+[.][0-9]+|::1|(0{1,4}:){7}0{0,3}1\"}\n    or\n    metricshub_host_up{check!=\"authentication\", protocol=\"wmi\", site=\"$site\", host_name=\"$host_name\", agent_host_name=~\"(?i)\\\\Q$host_name\\\\E\"}\n  ),\n  \"server_port\", \"Local\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"wmi\", site=\"$site\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"135 + dynamic\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol) (\n    metricshub_host_up{check!=\"authentication\", protocol=\"ipmi\", site=\"$site\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"623\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  count by (protocol) (\n    group by (protocol, server_port) (\n      metricshub_host_up{check!=\"authentication\", site=\"$site\", host_name=\"$host_name\"}\n    )\n  ) > 1,\n  \"server_port\", \"Multiple\", \"\", \"\"\n)\nor on (protocol)\nlabel_replace(\n  group by (protocol, server_port) (\n    metricshub_host_up{check!=\"authentication\", site=\"$site\", host_name=\"$host_name\"}\n  ),\n  \"server_port\", \"Unknown\", \"server_port\", \"^$\"\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -6284,14 +6284,6 @@
                         "agent_host_name 5": true,
                         "agent_host_name 6": true,
                         "agent_host_name 7": true,
-                        "check": true,
-                        "check 1": true,
-                        "check 2": true,
-                        "check 3": true,
-                        "check 4": true,
-                        "check 5": true,
-                        "check 6": true,
-                        "check 7": true,
                         "entityName 1": true,
                         "entityName 2": true,
                         "entityName 3": true,
@@ -6745,6 +6737,18 @@
                                 "index": 5,
                                 "text": "HTTP"
                               },
+                              "ipmi": {
+                                "index": 9,
+                                "text": "IPMI"
+                              },
+                              "jdbc": {
+                                "index": 10,
+                                "text": "JDBC"
+                              },
+                              "jmx": {
+                                "index": 8,
+                                "text": "JMX"
+                              },
                               "oscommand": {
                                 "index": 7,
                                 "text": "OS Command"
@@ -6768,6 +6772,10 @@
                               "wbem": {
                                 "index": 4,
                                 "text": "WBEM"
+                              },
+                              "winrm": {
+                                "index": 11,
+                                "text": "WinRM"
                               },
                               "wmi": {
                                 "index": 3,

@@ -1193,7 +1193,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(metricshub_host_up{check!=\"authentication\"}) by (host_name)",
+                        "expr": "sum by (host_name) (min by (host_name, protocol) (metricshub_host_up{check!=\"authentication\"}))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -1360,7 +1360,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(metricshub_host_up{check!=\"authentication\"}) by (host_name) * 100\n/\ncount(metricshub_host_up{check!=\"authentication\"}) by (host_name)",
+                        "expr": "avg by (host_name) (min by (host_name, protocol) (metricshub_host_up{check!=\"authentication\"})) * 100",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "__auto",
@@ -1384,7 +1384,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(metricshub_host_up{check!=\"authentication\"}) by (host_name) * 100\n/\ncount(metricshub_host_up{check!=\"authentication\"}) by (host_name)",
+                        "expr": "avg by (host_name) (min by (host_name, protocol) (metricshub_host_up{check!=\"authentication\"})) * 100",
                         "format": "table",
                         "instant": false,
                         "legendFormat": "__auto",
