@@ -6210,7 +6210,7 @@
                       "format": "json",
                       "jsonPaths": [
                         {
-                          "alias": "Connectivity (%)",
+                          "alias": "Connectivity %",
                           "path": "value"
                         }
                       ],
@@ -6294,7 +6294,7 @@
                         "connector_id": 2,
                         "Status": 3,
                         "Credentials": 4,
-                        "Connectivity (%)": 5,
+                        "Connectivity %": 5,
                         "Lowest": 6,
                         "Average": 7,
                         "Highest": 8,
@@ -6503,7 +6503,7 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "Connectivity (%)"
+                      "options": "Connectivity %"
                     },
                     "properties": [
                       {
