@@ -8637,14 +8637,14 @@
           "hide": "hideVariable",
           "refresh": "onTimeRangeChanged",
           "skipUrlSync": true,
-          "description": "Instant at which the protocols are read: the end of the time range or, when it ends on a quarter of an hour, no later than 4 minutes after the last collect. Ranges such as Today and This week end at midnight, in the future, where there is no sample yet.",
+          "description": "Instant at which the protocols are read: the end of the time range or, when it ends on a quarter of an hour, no later than 2 minutes after the last collect. Ranges such as Today and This week end at midnight, in the future, where there is no sample yet.",
           "query": {
             "kind": "DataQuery",
             "group": "prometheus",
             "version": "v0",
             "spec": {
               "qryType": 3,
-              "query": "query_result(floor(clamp_max(max(max_over_time(timestamp(metricshub_agent_info)[$__range:1m])) + 240, time()) and on () vector(time()) % 900 == 0 or vector(time())))",
+              "query": "query_result(floor(clamp_max(max(max_over_time(timestamp(metricshub_agent_info)[$__range:1m])) + 120, time()) and on () vector(time()) % 900 == 0 or vector(time())))",
               "refId": "PrometheusVariableQueryEditor-VariableQuery"
             },
             "labels": {
@@ -8654,7 +8654,7 @@
           "regex": "/ (\\d{10}) /",
           "regexApplyTo": "value",
           "sort": "disabled",
-          "definition": "query_result(floor(clamp_max(max(max_over_time(timestamp(metricshub_agent_info)[$__range:1m])) + 240, time()) and on () vector(time()) % 900 == 0 or vector(time())))",
+          "definition": "query_result(floor(clamp_max(max(max_over_time(timestamp(metricshub_agent_info)[$__range:1m])) + 120, time()) and on () vector(time()) % 900 == 0 or vector(time())))",
           "options": [],
           "multi": false,
           "includeAll": false,
