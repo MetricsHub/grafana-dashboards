@@ -31,7 +31,7 @@ TOKEN = re.compile(r'''
   | (?P<op>==|!=|>=|<=|=~|!~|[-+*/%^<>=])
   | (?P<punct>[(){}\[\],@:])
   | (?P<num>(?:\d|\.\d)[\w.]*(?:(?<=[eE])[+-]\d+)?)
-  | (?P<id>\$\{?\w+\}?|[A-Za-z_][\w:]*)
+  | (?P<id>\$\{\w+(?::\w+)*\}|\$\w+|[A-Za-z_][\w:]*)
   | (?P<ws>\s+)
 ''', re.X)
 PRECEDENCE = {'or': 1, 'and': 2, 'unless': 2, '==': 3, '!=': 3, '>=': 3, '<=': 3, '>': 3, '<': 3,
@@ -42,7 +42,8 @@ OPEN, CLOSE = '([{', ')]}'
 # Grafana variables that the PromQL parser cannot read outside strings, swapped for literals for --prometheus
 SENTINELS = {'${__range}': '7777h', '$__range': '7777h', '${__interval}': '5555s', '$__interval': '5555s',
              '${__rate_interval}': '3333s', '$__rate_interval': '3333s', '${__range_s}': '77771', '$__range_s': '77771',
-             '${__range_ms}': '77772', '$__range_ms': '77772', '${__interval_ms}': '55551', '$__interval_ms': '55551'}
+             '${__range_ms}': '77772', '$__range_ms': '77772', '${__interval_ms}': '55551', '$__interval_ms': '55551',
+             '${__to:date:seconds}': '1777777777'}
 
 
 class Tok:

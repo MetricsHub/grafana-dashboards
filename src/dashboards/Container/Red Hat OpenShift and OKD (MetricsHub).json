@@ -10129,7 +10129,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "min by (host_name) (metricshub_host_up{host_name=\"$cluster\"})",
+                        "expr": "min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check!=\"authentication\"})",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -11439,7 +11439,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max by (host_name, protocol) (metricshub_host_response_time_seconds{host_name=\"$cluster\"})",
+                        "expr": "max by (host_name, protocol) (\n  metricshub_host_response_time_seconds{host_name=\"$cluster\", check!=\"authentication\"}\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "{{host_name}} ({{protocol}})",
@@ -11544,7 +11544,7 @@
         "spec": {
           "id": 166,
           "title": "Collection health over time",
-          "description": "When the API server was unreachable or the connector failed.",
+          "description": "When the API server was unreachable, the credentials were refused or the connector failed.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -11563,7 +11563,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "min by (host_name) (metricshub_host_up{host_name=\"$cluster\"})",
+                        "expr": "min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check!=\"authentication\"})",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "API reachable",
@@ -11571,6 +11571,30 @@
                       }
                     },
                     "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "exemplar": false,
+                        "expr": "min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check=\"authentication\"})",
+                        "format": "time_series",
+                        "instant": false,
+                        "legendFormat": "Credentials",
+                        "range": true
+                      }
+                    },
+                    "refId": "C",
                     "hidden": false
                   }
                 },
@@ -11646,7 +11670,7 @@
                     ]
                   },
                   "color": {
-                    "mode": "thresholds"
+                    "mode": "palette-classic"
                   },
                   "custom": {
                     "fillOpacity": 75,
@@ -11679,6 +11703,34 @@
                                 "color": "green",
                                 "index": 0,
                                 "text": "Up"
+                              }
+                            },
+                            "type": "value"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "C"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "0": {
+                                "color": "red",
+                                "index": 1,
+                                "text": "Refused"
+                              },
+                              "1": {
+                                "color": "green",
+                                "index": 0,
+                                "text": "Accepted"
                               }
                             },
                             "type": "value"
@@ -12404,7 +12456,7 @@
         "spec": {
           "id": 2,
           "title": "Status",
-          "description": "Cluster, collection and inventory status. Green is healthy, orange degraded, red failed or unreachable, blue informational.\n\n- **Cluster version**: Health of the ClusterVersion operator. Failed: the CVO is not Available. Degraded: Failing, or the release was rejected (ReleaseAccepted=False). A normal upgrade stays OK. Run 'oc adm upgrade' for the reason.\n- **Upgrade**: Updating while the desired version differs from the applied version. If it lasts for hours, check the cluster operators lagging the cluster version and the machine config pools.\n- **Updates available**: Number of recommended updates in the channel (conditional updates excluded). Informational. No data while the update service cannot be reached (RetrievedUpdates not True, see Cluster version).\n- **API server**: Whether the MetricsHub agent reaches the cluster API server. When it is Down, every other panel is stale or empty: check the network, the API endpoint and the agent.\n- **Connector**: Status of the OpenShift connector on the agent. Failed usually means that detection or authentication failed, for example an expired or revoked service account token.\n- **Data age**: Time since the last OpenShift collect. Normally below one collect cycle (about 2 min) plus the collect duration. Orange above 5 min: Prometheus marks the series stale and the anomaly counters show No data. Red above 10 min: the collection stopped.\n- **Nodes**: Number of nodes in the cluster (node filter applies).\n- **Running pods**: Pods currently in the Running phase (namespace and node filters apply).",
+          "description": "Cluster, collection and inventory status. Green is healthy, orange degraded, red failed or unreachable, blue informational.\n\n- **Cluster version**: Health of the ClusterVersion operator. Failed: the CVO is not Available. Degraded: Failing, or the release was rejected (ReleaseAccepted=False). A normal upgrade stays OK. Run 'oc adm upgrade' for the reason.\n- **Upgrade**: Updating while the desired version differs from the applied version. If it lasts for hours, check the cluster operators lagging the cluster version and the machine config pools.\n- **Updates available**: Number of recommended updates in the channel (conditional updates excluded). Informational. No data while the update service cannot be reached (RetrievedUpdates not True, see Cluster version).\n- **API server**: Whether the MetricsHub agent reaches the cluster API server. When it is Down, every other panel is stale or empty: check the network, the API endpoint and the agent.\n- **Credentials**: Whether the API server accepts the service account token. Refused: the token is expired, revoked or wrong; the API server itself answers. No verdict: the token has not been checked for 5 minutes, for example because the API server is Down.\n- **Connector**: Status of the OpenShift connector on the agent. Failed usually means that detection or authentication failed, for example an expired or revoked service account token.\n- **Data age**: Time since the last OpenShift collect. Normally below one collect cycle (about 2 min) plus the collect duration. Orange above 5 min: Prometheus marks the series stale and the anomaly counters show No data. Red above 10 min: the collection stopped.\n- **Nodes**: Number of nodes in the cluster (node filter applies).\n- **Running pods**: Pods currently in the Running phase (namespace and node filters apply).",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -12495,7 +12547,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(min by (host_name) (metricshub_host_up{host_name=\"$cluster\"})) or on () vector(-1)",
+                        "expr": "(min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check!=\"authentication\"})) or on () vector(-1)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "API server",
@@ -12503,6 +12555,30 @@
                       }
                     },
                     "refId": "D",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "${datasource}"
+                      },
+                      "spec": {
+                        "editorMode": "code",
+                        "exemplar": false,
+                        "expr": "(min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check=\"authentication\"})) or on () vector(-1)",
+                        "format": "time_series",
+                        "instant": true,
+                        "legendFormat": "Credentials",
+                        "range": false
+                      }
+                    },
+                    "refId": "I",
                     "hidden": false
                   }
                 },
@@ -12848,6 +12924,60 @@
                                 "color": "red",
                                 "index": 0,
                                 "text": "No data"
+                              }
+                            },
+                            "type": "value"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byFrameRefID",
+                      "options": "I"
+                    },
+                    "properties": [
+                      {
+                        "id": "thresholds",
+                        "value": {
+                          "mode": "absolute",
+                          "steps": [
+                            {
+                              "color": "red",
+                              "value": 0
+                            },
+                            {
+                              "color": "green",
+                              "value": 1
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "0": {
+                                "color": "red",
+                                "index": 1,
+                                "text": "Refused"
+                              },
+                              "1": {
+                                "color": "green",
+                                "index": 0,
+                                "text": "Accepted"
+                              }
+                            },
+                            "type": "value"
+                          },
+                          {
+                            "options": {
+                              "-1": {
+                                "color": "blue",
+                                "index": 0,
+                                "text": "No verdict"
                               }
                             },
                             "type": "value"

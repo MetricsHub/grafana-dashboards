@@ -49,6 +49,11 @@ assert '1e-3' in indent('sum(' + SELECTOR + ') * 1e-3 + sum(' + SELECTOR + ') * 
 # atan2 is a binary operator, at the precedence of *
 assert indent(SELECTOR + ' atan2 ' + SELECTOR) == SELECTOR + '\natan2\n' + SELECTOR
 
+# a Grafana variable with a format is one token
+WITH_FORMAT = 'max by (host_name) (last_over_time(%s[1h] @ ${__to:date:seconds})) or group by (${group:csv}) (%s)'
+out, reason = checked(WITH_FORMAT % (SELECTOR, SELECTOR), None)
+assert reason is None and '@ ${__to:date:seconds}' in out and '${group:csv}' in out, (out, reason)
+
 
 # with --prometheus, only a parse error (400 bad_data) falls back to the token check; other endpoint errors propagate
 class Prometheus(http.server.BaseHTTPRequestHandler):

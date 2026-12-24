@@ -60,7 +60,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(system_filesystem_usage_bytes{host_name=\"$host_name\", system_filesystem_type !~\"$filesystemFilter\"})",
+                        "expr": "sum(\n  system_filesystem_usage_bytes{host_name=\"$host_name\", system_filesystem_type !~\"$filesystemFilter\"}\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "Total",
@@ -152,7 +152,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "rate(system_network_io_bytes_total{host_name=\"$host_name\", network_io_direction=\"transmit\", id=~\"$network_id\"}[$__rate_interval])",
+                        "expr": "rate(\n  system_network_io_bytes_total{host_name=\"$host_name\", network_io_direction=\"transmit\", id=~\"$network_id\"}[$__rate_interval]\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "Transmitted",
@@ -175,7 +175,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "rate(system_network_io_bytes_total{host_name=\"$host_name\", network_io_direction=\"receive\", id=~\"$network_id\"}[$__rate_interval])",
+                        "expr": "rate(\n  system_network_io_bytes_total{host_name=\"$host_name\", network_io_direction=\"receive\", id=~\"$network_id\"}[$__rate_interval]\n)",
                         "instant": false,
                         "legendFormat": "Received",
                         "range": true
@@ -341,7 +341,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (disk_io_direction) (rate(system_disk_io_bytes_total{host_name=\"$host_name\", system_device=~\"$physical_disk_system_device\"}[$__rate_interval]))",
+                        "expr": "sum by (disk_io_direction) (\n  rate(\n    system_disk_io_bytes_total{host_name=\"$host_name\", system_device=~\"$physical_disk_system_device\"}[$__rate_interval]\n  )\n)",
                         "instant": false,
                         "legendFormat": "{{disk_io_direction}}",
                         "range": true
@@ -508,7 +508,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "avg by (host_name, system_cpu_state) (rate(system_cpu_time_seconds_total{host_name=\"$host_name\", system_cpu_state!=\"idle\"}[$__rate_interval]))",
+                        "expr": "avg by (host_name, system_cpu_state) (\n  rate(\n    system_cpu_time_seconds_total{host_name=\"$host_name\", system_cpu_state!=\"idle\"}[$__rate_interval]\n  )\n)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -533,7 +533,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max by (host_name) (1 - rate(system_cpu_time_seconds_total{host_name=\"$host_name\", system_cpu_state=\"idle\"}[$__rate_interval]))",
+                        "expr": "max by (host_name) (\n  1\n  -\n  rate(\n    system_cpu_time_seconds_total{host_name=\"$host_name\", system_cpu_state=\"idle\"}[$__rate_interval]\n  )\n)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -726,7 +726,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum_over_time(metricshub_host_up{host_name=\"$host_name\"}[$__range]) / count_over_time(metricshub_host_up{host_name=\"$host_name\"}[$__range])",
+                        "expr": "max by (row) (\n  label_join(\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol, server_port) group_left ()\n    (\n      sum by (protocol, server_port) (\n        sum_over_time(metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[$__range])\n      )\n      /\n      sum by (protocol, server_port) (\n        count_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[$__range]\n        )\n      )\n    ),\n    \"row\", \"/\", \"protocol\", \"server_port\", \"connector_id\"\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -749,7 +749,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "min_over_time(\r\n  (\r\n    (metricshub_host_response_time_seconds{host_name=\"$host_name\"} > 0) * 1 or\r\n    (metricshub_host_response_time_seconds{host_name=\"$host_name\"} <= 0) * +Inf\r\n  )[$__range:1m]\r\n)",
+                        "expr": "max by (row) (\n  label_join(\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol, server_port) group_left ()\n    (\n      min by (protocol, server_port) (\n        min_over_time(\n          (\n            (\n              metricshub_host_response_time_seconds{check!=\"authentication\", host_name=\"$host_name\"} > 0\n            ) * 1\n            or\n            (\n              metricshub_host_response_time_seconds{check!=\"authentication\", host_name=\"$host_name\"} <= 0\n            ) * +Inf\n          )[$__range:1m]\n        )\n      )\n    )\n    or\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol) group_left ()\n    (\n      min by (protocol) (\n        min_over_time(\n          (\n            (\n              metricshub_host_response_time_seconds{check!=\"authentication\", server_port=\"\", host_name=\"$host_name\"} > 0\n            ) * 1\n            or\n            (\n              metricshub_host_response_time_seconds{check!=\"authentication\", server_port=\"\", host_name=\"$host_name\"} <= 0\n            ) * +Inf\n          )[$__range:1m]\n        )\n      )\n      unless on (protocol)\n      last_over_time(\n        metricshub_host_response_time_seconds{check!=\"authentication\", server_port!=\"\", host_name=\"$host_name\"}[$__range] @ $read_at\n      )\n    ),\n    \"row\", \"/\", \"protocol\", \"server_port\", \"connector_id\"\n  )\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -773,7 +773,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "avg_over_time(metricshub_host_response_time_seconds{host_name=\"$host_name\"}[$__range])",
+                        "expr": "max by (row) (\n  label_join(\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol, server_port) group_left ()\n    (\n      sum by (protocol, server_port) (\n        sum_over_time(\n          metricshub_host_response_time_seconds{check!=\"authentication\", host_name=\"$host_name\"}[$__range]\n        )\n      )\n      /\n      sum by (protocol, server_port) (\n        count_over_time(\n          metricshub_host_response_time_seconds{check!=\"authentication\", host_name=\"$host_name\"}[$__range]\n        )\n      )\n    )\n    or\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol) group_left ()\n    (\n      sum by (protocol) (\n        sum_over_time(\n          metricshub_host_response_time_seconds{check!=\"authentication\", server_port=\"\", host_name=\"$host_name\"}[$__range]\n        )\n      )\n      /\n      sum by (protocol) (\n        count_over_time(\n          metricshub_host_response_time_seconds{check!=\"authentication\", server_port=\"\", host_name=\"$host_name\"}[$__range]\n        )\n      )\n      unless on (protocol)\n      last_over_time(\n        metricshub_host_response_time_seconds{check!=\"authentication\", server_port!=\"\", host_name=\"$host_name\"}[$__range] @ $read_at\n      )\n    ),\n    \"row\", \"/\", \"protocol\", \"server_port\", \"connector_id\"\n  )\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "{{protocol}}",
@@ -797,7 +797,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max_over_time(metricshub_host_response_time_seconds{host_name=\"$host_name\"}[$__range])",
+                        "expr": "max by (row) (\n  label_join(\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol, server_port) group_left ()\n    (\n      max by (protocol, server_port) (\n        max_over_time(\n          metricshub_host_response_time_seconds{check!=\"authentication\", host_name=\"$host_name\"}[$__range]\n        )\n      )\n    )\n    or\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol) group_left ()\n    (\n      max by (protocol) (\n        max_over_time(\n          metricshub_host_response_time_seconds{check!=\"authentication\", server_port=\"\", host_name=\"$host_name\"}[$__range]\n        )\n      )\n      unless on (protocol)\n      last_over_time(\n        metricshub_host_response_time_seconds{check!=\"authentication\", server_port!=\"\", host_name=\"$host_name\"}[$__range] @ $read_at\n      )\n    ),\n    \"row\", \"/\", \"protocol\", \"server_port\", \"connector_id\"\n  )\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "{{protocol}}",
@@ -821,7 +821,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "metricshub_host_response_time_seconds{host_name=\"$host_name\"}",
+                        "expr": "max by (row) (\n  label_join(\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol, server_port) group_left ()\n    (\n      max by (protocol, server_port) (\n        metricshub_host_response_time_seconds{check!=\"authentication\", host_name=\"$host_name\"}\n      )\n    )\n    or\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol) group_left ()\n    (\n      max by (protocol) (\n        metricshub_host_response_time_seconds{check!=\"authentication\", server_port=\"\", host_name=\"$host_name\"}\n      )\n      unless on (protocol)\n      last_over_time(\n        metricshub_host_response_time_seconds{check!=\"authentication\", server_port!=\"\", host_name=\"$host_name\"}[$__range] @ $read_at\n      )\n    ),\n    \"row\", \"/\", \"protocol\", \"server_port\", \"connector_id\"\n  )\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "{{protocol}}",
@@ -845,7 +845,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "metricshub_host_up{host_name=\"$host_name\"}",
+                        "expr": "max by (row) (\n  label_join(\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol, server_port) group_left ()\n    (\n      min by (protocol, server_port) (\n        metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n      )\n    ),\n    \"row\", \"/\", \"protocol\", \"server_port\", \"connector_id\"\n  )\n)",
                         "instant": false,
                         "legendFormat": "{{protocol}}",
                         "range": true
@@ -868,16 +868,62 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "metricshub_host_up{host_name=\"$host_name\"}",
-                        "instant": false,
+                        "expr": "max by (row) (\n  label_join(\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol, server_port) group_left ()\n    (\n      min by (protocol, server_port) (\n        metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"} @ $read_at\n      )\n      or\n      min by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n    ),\n    \"row\", \"/\", \"protocol\", \"server_port\", \"connector_id\"\n  )\n)",
+                        "instant": true,
                         "legendFormat": "__auto",
-                        "range": true
+                        "range": false
                       },
                       "labels": {
                         "grafana.app/export-label": "prometheus-1"
                       }
                     },
                     "refId": "Status",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "spec": {
+                        "editorMode": "code",
+                        "exemplar": false,
+                        "expr": "max by (row) (\n  label_join(\n    min by (protocol, server_port, connector_id) (\n      last_over_time(\n        metricshub_host_up{check=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n      )\n      and\n      max_over_time(\n        timestamp(\n          metricshub_host_up{check=\"authentication\", host_name=\"$host_name\"}\n        )[1h:1m] @ $read_at\n      ) + 60\n      >= ignoring (check, connector_id) group_left ()\n      max without (check) (\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        )\n      )\n    )\n    or\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    )\n    * on (protocol) group_left ()\n    (\n      group by (protocol) (\n        last_over_time(\n          metricshub_host_up{protocol=~\"ping|oscommand\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      ) * -2\n      or\n      group by (protocol) (\n        last_over_time(metricshub_host_up{host_name=\"$host_name\"}[1h] @ $read_at)\n      ) * -1\n    ),\n    \"row\", \"/\", \"protocol\", \"server_port\", \"connector_id\"\n  )\n)",
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false
+                      },
+                      "labels": {
+                        "grafana.app/export-label": "prometheus-1"
+                      }
+                    },
+                    "refId": "Credentials",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "prometheus",
+                      "version": "v0",
+                      "spec": {
+                        "editorMode": "code",
+                        "exemplar": false,
+                        "expr": "label_replace(\n  label_join(\n    (\n      group by (protocol, server_port, connector_id) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or on (protocol, server_port)\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n      )\n      or\n      group by (protocol, server_port) (\n        last_over_time(\n          metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n        )\n        and\n        max_over_time(\n          timestamp(\n            metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n          )[1h:1m] @ $read_at\n        ) + 60\n        >= ignoring (check, connector_id) group_left ()\n        max without (check) (\n          max_over_time(\n            timestamp(\n              metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n            )[1h:1m] @ $read_at\n          )\n        )\n      )\n    ),\n    \"row\", \"/\", \"protocol\", \"server_port\", \"connector_id\"\n  )\n  * on (protocol) group_left ()\n  group by (protocol) (\n    last_over_time(\n      metricshub_host_up{protocol=\"wmi\", host_name=~\"(?i)localhost|127[.][0-9]+[.][0-9]+[.][0-9]+|::1|(0{1,4}:){7}0{0,3}1\", host_name=\"$host_name\"}[1h] @ $read_at\n    )\n    or\n    last_over_time(\n      metricshub_host_up{protocol=\"wmi\", agent_host_name=~\"(?i)\\\\Q$host_name\\\\E\", host_name=\"$host_name\"}[1h] @ $read_at\n    )\n  ),\n  \"server_port\", \"Local\", \"\", \"\"\n)\nor on (row)\nlabel_replace(\n  label_replace(\n    label_replace(\n      label_replace(\n        label_replace(\n          label_join(\n            (\n              group by (protocol, server_port, connector_id) (\n                last_over_time(\n                  metricshub_host_up{check=\"authentication\", connector_id!=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n                )\n              )\n              or on (protocol, server_port)\n              group by (protocol, server_port) (\n                last_over_time(\n                  metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}[1h] @ $read_at\n                )\n              )\n              or\n              group by (protocol, server_port) (\n                last_over_time(\n                  metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}[1h] @ $read_at\n                )\n                and\n                max_over_time(\n                  timestamp(\n                    metricshub_host_up{check=\"authentication\", connector_id=\"\", host_name=\"$host_name\"}\n                  )[1h:1m] @ $read_at\n                ) + 60\n                >= ignoring (check, connector_id) group_left ()\n                max without (check) (\n                  max_over_time(\n                    timestamp(\n                      metricshub_host_up{check!=\"authentication\", host_name=\"$host_name\"}\n                    )[1h:1m] @ $read_at\n                  )\n                )\n              )\n            ),\n            \"row\", \"/\", \"protocol\", \"server_port\", \"connector_id\"\n          ),\n          \"server_port\", \"N/A\", \"protocol\", \"ping\"\n        ),\n        \"server_port\", \"Local\", \"protocol\", \"oscommand\"\n      ),\n      \"server_port\", \"135 + dynamic\", \"protocol\", \"wmi\"\n    ),\n    \"server_port\", \"623\", \"protocol\", \"ipmi\"\n  ),\n  \"server_port\", \"Unknown\", \"server_port\", \"\"\n)",
+                        "instant": true,
+                        "legendFormat": "__auto",
+                        "range": false
+                      },
+                      "labels": {
+                        "grafana.app/export-label": "prometheus-1"
+                      }
+                    },
+                    "refId": "Port",
                     "hidden": false
                   }
                 }
@@ -912,6 +958,12 @@
                       },
                       "UP": {
                         "timeField": "Time"
+                      },
+                      "Credentials": {
+                        "timeField": "Time"
+                      },
+                      "Port": {
+                        "timeField": "Time"
                       }
                     }
                   }
@@ -921,8 +973,22 @@
                   "group": "joinByField",
                   "spec": {
                     "options": {
-                      "byField": "protocol",
+                      "byField": "row",
                       "mode": "outer"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "sortBy",
+                  "spec": {
+                    "options": {
+                      "fields": {},
+                      "sort": [
+                        {
+                          "field": "row"
+                        }
+                      ]
                     }
                   }
                 },
@@ -940,6 +1006,23 @@
                         }
                       ],
                       "source": "Trend #Status"
+                    }
+                  }
+                },
+                {
+                  "kind": "Transformation",
+                  "group": "extractFields",
+                  "spec": {
+                    "options": {
+                      "delimiter": ",",
+                      "format": "json",
+                      "jsonPaths": [
+                        {
+                          "alias": "Credentials",
+                          "path": "value"
+                        }
+                      ],
+                      "source": "Trend #Credentials"
                     }
                   }
                 },
@@ -970,7 +1053,7 @@
                       "format": "json",
                       "jsonPaths": [
                         {
-                          "alias": "Up Percentage",
+                          "alias": "Connectivity %",
                           "path": "value"
                         }
                       ],
@@ -1037,189 +1120,35 @@
                   "spec": {
                     "options": {
                       "excludeByName": {
+                        "row": true,
+                        "Trend #Status": true,
+                        "Trend #Percentage": true,
+                        "Trend #Min": true,
                         "Trend #Avg": true,
                         "Trend #Max": true,
-                        "Trend #Min": true,
-                        "Trend #Percentage": true,
-                        "Trend #Status": true,
-                        "Trend #UP": false,
-                        "__name__": true,
-                        "__name__ 1": true,
-                        "__name__ 2": true,
-                        "__name__ 3": true,
-                        "agent_host_name": true,
-                        "agent_host_name 1": true,
-                        "agent_host_name 2": true,
-                        "agent_host_name 3": true,
-                        "agent_host_name 4": true,
-                        "agent_host_name 5": true,
-                        "agent_host_name 6": true,
-                        "agent_host_name 7": true,
-                        "entityName 1": true,
-                        "entityName 2": true,
-                        "entityName 3": true,
-                        "entityName 4": true,
-                        "entityName 5": true,
-                        "entityName 6": true,
-                        "entityName 7": true,
-                        "entityTypeId 1": true,
-                        "entityTypeId 2": true,
-                        "entityTypeId 3": true,
-                        "entityTypeId 4": true,
-                        "entityTypeId 5": true,
-                        "entityTypeId 6": true,
-                        "entityTypeId 7": true,
-                        "host_id": true,
-                        "host_name": true,
-                        "host_name 1": true,
-                        "host_name 2": true,
-                        "host_name 3": true,
-                        "host_name 4": true,
-                        "host_name 5": true,
-                        "host_name 6": true,
-                        "host_name 7": true,
-                        "host_type": true,
-                        "host_type 1": true,
-                        "host_type 2": true,
-                        "host_type 3": true,
-                        "host_type 4": true,
-                        "host_type 5": true,
-                        "host_type 6": true,
-                        "host_type 7": true,
-                        "id": true,
-                        "instanceName 1": true,
-                        "instanceName 2": true,
-                        "instanceName 3": true,
-                        "instanceName 4": true,
-                        "instanceName 5": true,
-                        "instanceName 6": true,
-                        "instanceName 7": true,
-                        "is_endpoint": true,
-                        "location": true,
-                        "name": true,
-                        "os_type": true,
-                        "os_type 1": true,
-                        "os_type 2": true,
-                        "os_type 3": true,
-                        "os_type 4": true,
-                        "os_type 5": true,
-                        "os_type 6": true,
-                        "os_type 7": true,
-                        "otel_scope_name 1": true,
-                        "otel_scope_name 2": true,
-                        "otel_scope_name 3": true,
-                        "otel_scope_name 4": true,
-                        "otel_scope_name 5": true,
-                        "otel_scope_name 6": true,
-                        "otel_scope_name 7": true,
-                        "site": true,
-                        "site 1": true,
-                        "site 2": true,
-                        "site 3": true,
-                        "site 4": true,
-                        "site 5": true,
-                        "site 6": true,
-                        "site 7": true
+                        "Trend #Credentials": true,
+                        "Trend #Port": true
                       },
                       "includeByName": {},
                       "indexByName": {
-                        "Average": 5,
-                        "Highest": 6,
-                        "Lowest": 4,
-                        "Status": 1,
-                        "Trend #A": 7,
-                        "Trend #Avg": 40,
-                        "Trend #Max": 18,
-                        "Trend #Min": 29,
-                        "Trend #Percentage": 51,
-                        "Trend #Status": 85,
-                        "Trend #UP": 2,
-                        "Up": 86,
-                        "Up Percentage": 3,
-                        "__name__ 1": 62,
-                        "__name__ 2": 63,
-                        "__name__ 3": 74,
-                        "agent_host_name 1": 8,
-                        "agent_host_name 2": 19,
-                        "agent_host_name 3": 30,
-                        "agent_host_name 4": 41,
-                        "agent_host_name 5": 52,
-                        "agent_host_name 6": 64,
-                        "agent_host_name 7": 75,
-                        "host_id 1": 9,
-                        "host_id 2": 20,
-                        "host_id 3": 31,
-                        "host_id 4": 42,
-                        "host_id 5": 53,
-                        "host_id 6": 65,
-                        "host_id 7": 76,
-                        "host_name 1": 10,
-                        "host_name 2": 21,
-                        "host_name 3": 32,
-                        "host_name 4": 43,
-                        "host_name 5": 54,
-                        "host_name 6": 66,
-                        "host_name 7": 77,
-                        "host_type 1": 11,
-                        "host_type 2": 22,
-                        "host_type 3": 33,
-                        "host_type 4": 44,
-                        "host_type 5": 55,
-                        "host_type 6": 67,
-                        "host_type 7": 78,
-                        "id 1": 12,
-                        "id 2": 23,
-                        "id 3": 34,
-                        "id 4": 45,
-                        "id 5": 56,
-                        "id 6": 68,
-                        "id 7": 79,
-                        "is_endpoint 1": 13,
-                        "is_endpoint 2": 24,
-                        "is_endpoint 3": 35,
-                        "is_endpoint 4": 46,
-                        "is_endpoint 5": 57,
-                        "is_endpoint 6": 69,
-                        "is_endpoint 7": 80,
-                        "location 1": 14,
-                        "location 2": 25,
-                        "location 3": 36,
-                        "location 4": 47,
-                        "location 5": 58,
-                        "location 6": 70,
-                        "location 7": 81,
-                        "name 1": 15,
-                        "name 2": 26,
-                        "name 3": 37,
-                        "name 4": 48,
-                        "name 5": 59,
-                        "name 6": 71,
-                        "name 7": 82,
-                        "os_type 1": 16,
-                        "os_type 2": 27,
-                        "os_type 3": 38,
-                        "os_type 4": 49,
-                        "os_type 5": 60,
-                        "os_type 6": 72,
-                        "os_type 7": 83,
                         "protocol": 0,
-                        "site 1": 17,
-                        "site 2": 28,
-                        "site 3": 39,
-                        "site 4": 50,
-                        "site 5": 61,
-                        "site 6": 73,
-                        "site 7": 84
+                        "server_port": 1,
+                        "connector_id": 2,
+                        "Status": 3,
+                        "Credentials": 4,
+                        "Trend #UP": 5,
+                        "Connectivity %": 6,
+                        "Lowest": 7,
+                        "Average": 8,
+                        "Highest": 9,
+                        "Trend #A": 10
                       },
                       "renameByName": {
-                        "Lowest": "",
-                        "Max": "Highest",
-                        "Trend #A": "Response Time",
-                        "Trend #UP": "Status Over Time",
-                        "Up Percentage": "",
-                        "name": "",
                         "protocol": "Protocol",
-                        "site 2": ""
+                        "server_port": "Port",
+                        "connector_id": "Connector",
+                        "Trend #UP": "Status Over Time",
+                        "Trend #A": "Response Time"
                       }
                     }
                   }
@@ -1420,7 +1349,7 @@
                   {
                     "matcher": {
                       "id": "byName",
-                      "options": "Up Percentage"
+                      "options": "Connectivity %"
                     },
                     "properties": [
                       {
@@ -1486,9 +1415,21 @@
                                 "index": 5,
                                 "text": "HTTP"
                               },
+                              "ipmi": {
+                                "index": 9,
+                                "text": "IPMI"
+                              },
+                              "jdbc": {
+                                "index": 10,
+                                "text": "JDBC"
+                              },
                               "jmx": {
                                 "index": 7,
                                 "text": "JMX"
+                              },
+                              "oscommand": {
+                                "index": 8,
+                                "text": "OS Command"
                               },
                               "ping": {
                                 "index": 0,
@@ -1510,6 +1451,10 @@
                                 "index": 4,
                                 "text": "WBEM"
                               },
+                              "winrm": {
+                                "index": 11,
+                                "text": "WinRM"
+                              },
                               "wmi": {
                                 "index": 3,
                                 "text": "WMI"
@@ -1525,6 +1470,79 @@
                           "fixedColor": "transparent",
                           "mode": "fixed"
                         }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Port"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "string"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "auto"
+                        }
+                      },
+                      {
+                        "id": "custom.align",
+                        "value": "center"
+                      },
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "match": "null+nan",
+                              "result": {
+                                "index": 0,
+                                "text": "Unknown"
+                              }
+                            },
+                            "type": "special"
+                          },
+                          {
+                            "options": {
+                              "match": "empty",
+                              "result": {
+                                "index": 1,
+                                "text": "Unknown"
+                              }
+                            },
+                            "type": "special"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Connector"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "string"
+                      },
+                      {
+                        "id": "custom.cellOptions",
+                        "value": {
+                          "type": "auto"
+                        }
+                      },
+                      {
+                        "id": "custom.align",
+                        "value": "center"
+                      },
+                      {
+                        "id": "custom.minWidth",
+                        "value": 250
                       }
                     ]
                   },
@@ -1603,6 +1621,59 @@
                         "value": "center"
                       }
                     ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Credentials"
+                    },
+                    "properties": [
+                      {
+                        "id": "mappings",
+                        "value": [
+                          {
+                            "options": {
+                              "-2": {
+                                "color": "transparent",
+                                "index": 3,
+                                "text": "N/A"
+                              },
+                              "-1": {
+                                "color": "transparent",
+                                "index": 2,
+                                "text": "No verdict"
+                              },
+                              "0": {
+                                "color": "red",
+                                "index": 1,
+                                "text": "Refused"
+                              },
+                              "1": {
+                                "color": "green",
+                                "index": 0,
+                                "text": "Accepted"
+                              }
+                            },
+                            "type": "value"
+                          },
+                          {
+                            "options": {
+                              "match": "null+nan",
+                              "result": {
+                                "color": "transparent",
+                                "index": 4,
+                                "text": "No verdict"
+                              }
+                            },
+                            "type": "special"
+                          }
+                        ]
+                      },
+                      {
+                        "id": "custom.align",
+                        "value": "center"
+                      }
+                    ]
                   }
                 ]
               }
@@ -1673,7 +1744,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max(1 - sum by (name) (delta(system_cpu_time_seconds_total{host_name=\"$host_name\", system_cpu_state=\"idle\"}[$__rate_interval])) / sum by (name) (delta(system_cpu_time_seconds_total{host_name=\"$host_name\"}[$__rate_interval])))",
+                        "expr": "max(\n  1\n  -\n  sum by (name) (\n    delta(\n      system_cpu_time_seconds_total{host_name=\"$host_name\", system_cpu_state=\"idle\"}[$__rate_interval]\n    )\n  ) / sum by (name) (delta(system_cpu_time_seconds_total{host_name=\"$host_name\"}[$__rate_interval]))\n)",
                         "format": "time_series",
                         "instant": false,
                         "interval": "",
@@ -2107,7 +2178,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(delta(system_network_errors_total{host_name=\"$host_name\", network_io_direction=\"transmit\"}[$__range]))\r\n/\r\nsum (delta(system_network_packets_total{host_name=\"$host_name\", network_io_direction=\"transmit\"}[$__range]))",
+                        "expr": "sum(\n  delta(\n    system_network_errors_total{host_name=\"$host_name\", network_io_direction=\"transmit\"}[$__range]\n  )\n)\n/\nsum (\n  delta(\n    system_network_packets_total{host_name=\"$host_name\", network_io_direction=\"transmit\"}[$__range]\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -2200,7 +2271,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(delta(system_network_errors_total{host_name=\"$host_name\", network_io_direction=\"receive\"}[$__range]))\r\n/\r\nsum (delta(system_network_packets_total{host_name=\"$host_name\", network_io_direction=\"receive\"}[$__range]))",
+                        "expr": "sum(\n  delta(\n    system_network_errors_total{host_name=\"$host_name\", network_io_direction=\"receive\"}[$__range]\n  )\n)\n/\nsum (\n  delta(\n    system_network_packets_total{host_name=\"$host_name\", network_io_direction=\"receive\"}[$__range]\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -2293,7 +2364,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(delta(system_network_dropped_total{host_name=\"$host_name\", network_io_direction=\"transmit\"}[$__range]))\r\n/\r\nsum (delta(system_network_packets_total{host_name=\"$host_name\", network_io_direction=\"transmit\"}[$__range]))",
+                        "expr": "sum(\n  delta(\n    system_network_dropped_total{host_name=\"$host_name\", network_io_direction=\"transmit\"}[$__range]\n  )\n)\n/\nsum (\n  delta(\n    system_network_packets_total{host_name=\"$host_name\", network_io_direction=\"transmit\"}[$__range]\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -2388,7 +2459,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(delta(system_network_dropped_total{host_name=\"$host_name\", network_io_direction=\"receive\"}[$__range]))\r\n/\r\nsum (delta(system_network_packets_total{host_name=\"$host_name\", network_io_direction=\"receive\"}[$__range]))",
+                        "expr": "sum(\n  delta(\n    system_network_dropped_total{host_name=\"$host_name\", network_io_direction=\"receive\"}[$__range]\n  )\n)\n/\nsum (\n  delta(\n    system_network_packets_total{host_name=\"$host_name\", network_io_direction=\"receive\"}[$__range]\n  )\n)",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -2611,7 +2682,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(system_filesystem_utilization_ratio{host_name=\"$host_name\",system_filesystem_state=~\"used|reserved\", system_filesystem_type !~\"$filesystemFilter\"}) by (system_device) - sum(system_filesystem_utilization_ratio{host_name=\"$host_name\",system_filesystem_state=~\"used|reserved\", system_filesystem_type !~\"$filesystemFilter\"} offset $__range) by (system_device) ",
+                        "expr": "sum(\n  system_filesystem_utilization_ratio{host_name=\"$host_name\",system_filesystem_state=~\"used|reserved\", system_filesystem_type !~\"$filesystemFilter\"}\n) by (system_device)\n-\nsum(\n  system_filesystem_utilization_ratio{host_name=\"$host_name\",system_filesystem_state=~\"used|reserved\", system_filesystem_type !~\"$filesystemFilter\"} offset $__range\n) by (system_device)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2635,7 +2706,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(system_filesystem_utilization_ratio{host_name=\"$host_name\",system_filesystem_state=~\"used|reserved\", system_filesystem_type !~\"$filesystemFilter\"}) by (system_device)",
+                        "expr": "sum(\n  system_filesystem_utilization_ratio{host_name=\"$host_name\",system_filesystem_state=~\"used|reserved\", system_filesystem_type !~\"$filesystemFilter\"}\n) by (system_device)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "__auto",
@@ -2659,7 +2730,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(system_filesystem_usage_bytes{host_name=\"$host_name\",system_filesystem_state=~\"used|reserved|free\", system_filesystem_type !~\"$filesystemFilter\"}) by (system_device)",
+                        "expr": "sum(\n  system_filesystem_usage_bytes{host_name=\"$host_name\",system_filesystem_state=~\"used|reserved|free\", system_filesystem_type !~\"$filesystemFilter\"}\n) by (system_device)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -2682,7 +2753,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(system_filesystem_utilization_ratio{host_name=\"$host_name\",system_filesystem_state=~\"used|reserved\", system_filesystem_type !~\"$filesystemFilter\"}) by (system_device)",
+                        "expr": "sum(\n  system_filesystem_utilization_ratio{host_name=\"$host_name\",system_filesystem_state=~\"used|reserved\", system_filesystem_type !~\"$filesystemFilter\"}\n) by (system_device)",
                         "instant": false,
                         "legendFormat": "__auto",
                         "range": true
@@ -2705,7 +2776,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "delta(system_filesystem_usage_bytes{host_name=~\"$host_name\", system_filesystem_state=\"used\"}[$__range]) / $__range_s ",
+                        "expr": "delta(\n  system_filesystem_usage_bytes{host_name=~\"$host_name\", system_filesystem_state=\"used\"}[$__range]\n) / $__range_s",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -2728,7 +2799,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  system_filesystem_usage_bytes{host_name=~\"$host_name\", system_filesystem_state=\"free\"} \r\n  / ignoring(system_filesystem_state)\r\n  (delta(system_filesystem_usage_bytes{host_name=~\"$host_name\", system_filesystem_state=\"used\"}[$__range]) / $__range_s)\r\n) \r\nand ignoring(system_filesystem_state)\r\ndelta(system_filesystem_usage_bytes{host_name=~\"$host_name\", system_filesystem_state=\"used\"}[$__range]) > 0",
+                        "expr": "(\n  system_filesystem_usage_bytes{host_name=~\"$host_name\", system_filesystem_state=\"free\"}\n  / ignoring(system_filesystem_state)\n  (\n    delta(\n      system_filesystem_usage_bytes{host_name=~\"$host_name\", system_filesystem_state=\"used\"}[$__range]\n    ) / $__range_s\n  )\n)\nand ignoring(system_filesystem_state)\ndelta(\n  system_filesystem_usage_bytes{host_name=~\"$host_name\", system_filesystem_state=\"used\"}[$__range]\n) > 0",
                         "instant": true,
                         "legendFormat": "__auto",
                         "range": false
@@ -3591,7 +3662,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "rate(system_paging_operations_total{host_name=\"$host_name\", system_paging_direction=\"out\"}[$__rate_interval])",
+                        "expr": "rate(\n  system_paging_operations_total{host_name=\"$host_name\", system_paging_direction=\"out\"}[$__rate_interval]\n)",
                         "instant": false,
                         "legendFormat": "Out",
                         "range": true
@@ -3613,7 +3684,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "rate(system_paging_operations_total{host_name=\"$host_name\", system_paging_direction=\"in\"}[$__rate_interval])",
+                        "expr": "rate(\n  system_paging_operations_total{host_name=\"$host_name\", system_paging_direction=\"in\"}[$__rate_interval]\n)",
                         "instant": false,
                         "legendFormat": "In",
                         "range": true
@@ -3776,7 +3847,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "rate(system_paging_faults_total{host_name=\"$host_name\", system_paging_type=\"minor\"}[$__rate_interval])",
+                        "expr": "rate(\n  system_paging_faults_total{host_name=\"$host_name\", system_paging_type=\"minor\"}[$__rate_interval]\n)",
                         "legendFormat": "Minor",
                         "range": true
                       },
@@ -3797,7 +3868,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "rate(system_paging_faults_total{host_name=\"$host_name\", system_paging_type=\"major\"}[$__rate_interval])",
+                        "expr": "rate(\n  system_paging_faults_total{host_name=\"$host_name\", system_paging_type=\"major\"}[$__rate_interval]\n)",
                         "instant": false,
                         "legendFormat": "Major",
                         "range": true
@@ -3949,7 +4020,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "max(max by (network_interface_name) (rate(system_network_io_bytes_total{host_name=\"$host_name\"}[$__rate_interval])\r\n) / max by (network_interface_name) (system_network_bandwidth_limit_bytes{host_name=\"$host_name\"}))",
+                        "expr": "max(\n  max by (network_interface_name) (\n    rate(system_network_io_bytes_total{host_name=\"$host_name\"}[$__rate_interval])\n  ) / max by (network_interface_name) (system_network_bandwidth_limit_bytes{host_name=\"$host_name\"})\n)",
                         "instant": false,
                         "legendFormat": "Max Network Utilization",
                         "range": true
@@ -4993,7 +5064,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (name) (irate(system_cpu_time_seconds_total{host_name=\"$host_name\", system_cpu_state!=\"idle\"}[1h]))",
+                        "expr": "sum by (name) (\n  irate(system_cpu_time_seconds_total{host_name=\"$host_name\", system_cpu_state!=\"idle\"}[1h])\n)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "{{name}}",
@@ -5290,7 +5361,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(rate(system_network_io_bytes_total{host_name=\"$host_name\", network_io_direction=\"transmit\"}[$__rate_interval]))",
+                        "expr": "sum(\n  rate(\n    system_network_io_bytes_total{host_name=\"$host_name\", network_io_direction=\"transmit\"}[$__rate_interval]\n  )\n)",
                         "instant": false,
                         "legendFormat": "Transmitted",
                         "range": true
@@ -5312,7 +5383,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(rate(system_network_io_bytes_total{host_name=\"$host_name\", network_io_direction=\"receive\"}[$__rate_interval]))",
+                        "expr": "sum(\n  rate(\n    system_network_io_bytes_total{host_name=\"$host_name\", network_io_direction=\"receive\"}[$__rate_interval]\n  )\n)",
                         "instant": false,
                         "legendFormat": "Received",
                         "range": true
@@ -6847,6 +6918,41 @@
           "hide": "dontHide",
           "skipUrlSync": false,
           "description": "Excludes all filesystems whose type matches the specified regular expression"
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "read_at",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "hide": "hideVariable",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": true,
+          "description": "Instant at which the protocols are read: the end of the time range or, when it ends on a quarter of an hour, no later than 2 minutes after the last collect. Ranges such as Today and This week end at midnight, in the future, where there is no sample yet.",
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "spec": {
+              "qryType": 3,
+              "query": "query_result(floor(clamp_max(max(max_over_time(timestamp(metricshub_agent_info)[$__range:1m])) + 120, time()) and on () vector(time()) % 900 == 0 or vector(time())))",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "labels": {
+              "grafana.app/export-label": "prometheus-1"
+            }
+          },
+          "regex": "/ (\\d{10}) /",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "query_result(floor(clamp_max(max(max_over_time(timestamp(metricshub_agent_info)[$__range:1m])) + 120, time()) and on () vector(time()) % 900 == 0 or vector(time())))",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": false
         }
       }
     ]
