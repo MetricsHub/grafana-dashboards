@@ -2161,7 +2161,7 @@
         "spec": {
           "id": 147,
           "title": "Unhealthy Hosts (%)",
-          "description": "Percentage of Hosts with at least one warning, one critical alert or one protocol down.",
+          "description": "Percentage of Hosts with at least one warning, one critical alert or one failed protocol.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -2708,7 +2708,7 @@
         "spec": {
           "id": 149,
           "title": "Unhealthy Hosts",
-          "description": "Number of Hosts with at least one warning, one critical alert or one protocol down.",
+          "description": "Number of Hosts with at least one warning, one critical alert or one failed protocol.",
           "links": [],
           "data": {
             "kind": "QueryGroup",

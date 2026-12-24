@@ -2576,7 +2576,7 @@
         "spec": {
           "id": 51,
           "title": "Unhealthy Systems",
-          "description": "Number of storage systems with at least one warning, one critical alert, one protocol down, one connector in error, or one hardware component that is failed, degraded, or predicted to fail.",
+          "description": "Number of storage systems with at least one warning, one critical alert, one failed protocol, one connector in error, or one hardware component that is failed, degraded, or predicted to fail.",
           "links": [],
           "data": {
             "kind": "QueryGroup",

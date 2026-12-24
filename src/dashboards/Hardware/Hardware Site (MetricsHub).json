@@ -3101,7 +3101,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum by (host_name) (metricshub_connector_status{site=~\"$site\"})",
+                        "expr": "sum by (host_name) (last_over_time(metricshub_connector_status{site=~\"$site\"}[15m] @ $read_at))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3125,7 +3125,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(\r\n  count(ALERTS_FOR_STATE{severity=\"critical\", site=~\"$site\", alertname=~\"MetricsHub-Hardware-.*\"}) by (host_name)\r\n  or \r\n  (0 * count by (host_name) (hw_host_power_watts{site=~\"$site\"})) # This is used to make sure a column is always created\r\n)",
+                        "expr": "count by (host_name) (\n  ALERTS_FOR_STATE{severity=\"critical\", site=~\"$site\", alertname=~\"MetricsHub-Hardware-.*\"} @ $read_at\n) or 0 * count by (host_name) (last_over_time(hw_host_power_watts{site=~\"$site\"}[15m] @ $read_at))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3148,7 +3148,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(\r\n  count(ALERTS_FOR_STATE{severity=\"warning\", site=~\"$site\", alertname=~\"MetricsHub-Hardware-.*\"}) by (host_name)\r\n  or \r\n  (0 * count by (host_name) (hw_host_power_watts{site=~\"$site\"})) # This is used to make sure a column is always created\r\n)",
+                        "expr": "count by (host_name) (\n  ALERTS_FOR_STATE{severity=\"warning\", site=~\"$site\", alertname=~\"MetricsHub-Hardware-.*\"} @ $read_at\n) or 0 * count by (host_name) (last_over_time(hw_host_power_watts{site=~\"$site\"}[15m] @ $read_at))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3171,7 +3171,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "(count by (host_name) (group by (host_name, protocol) (metricshub_host_up{site=~\"$site\"} == 0)))\nor\n(count by (host_name) (metricshub_host_up{site=~\"$site\"}) * 0)",
+                        "expr": "count by (host_name) (\n  group by (host_name, protocol) (\n    last_over_time(metricshub_host_up{site=~\"$site\"}[15m] @ $read_at) == 0\n  )\n) or 0 * count by (host_name) (last_over_time(metricshub_host_up{site=~\"$site\"}[15m] @ $read_at))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3194,7 +3194,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum by (host_name) (metricshub_connector_status{site=~\"$site\", state=\"failed\"})\nor\n(0 * count by (host_name) (hw_host_power_watts{site=~\"$site\"}))",
+                        "expr": "sum by (host_name) (\n  last_over_time(metricshub_connector_status{site=~\"$site\", state=\"failed\"}[15m] @ $read_at)\n) or 0 * count by (host_name) (last_over_time(hw_host_power_watts{site=~\"$site\"}[15m] @ $read_at))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -6386,6 +6386,41 @@
           "multi": false,
           "includeAll": false,
           "allowCustomValue": true
+        }
+      },
+      {
+        "kind": "QueryVariable",
+        "spec": {
+          "name": "read_at",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "hide": "hideVariable",
+          "refresh": "onTimeRangeChanged",
+          "skipUrlSync": true,
+          "description": "Instant at which the protocols are read: the end of the time range or, when it ends on a quarter of an hour, no later than 4 minutes after the last collect. Ranges such as Today and This week end at midnight, in the future, where there is no sample yet.",
+          "query": {
+            "kind": "DataQuery",
+            "group": "prometheus",
+            "version": "v0",
+            "spec": {
+              "qryType": 3,
+              "query": "query_result(floor(clamp_max(max(max_over_time(timestamp(metricshub_agent_info)[$__range:1m])) + 240, time()) and on () vector(time()) % 900 == 0 or vector(time())))",
+              "refId": "PrometheusVariableQueryEditor-VariableQuery"
+            },
+            "labels": {
+              "grafana.app/export-label": "prometheus-1"
+            }
+          },
+          "regex": "/ (\\d{10}) /",
+          "regexApplyTo": "value",
+          "sort": "disabled",
+          "definition": "query_result(floor(clamp_max(max(max_over_time(timestamp(metricshub_agent_info)[$__range:1m])) + 240, time()) and on () vector(time()) % 900 == 0 or vector(time())))",
+          "options": [],
+          "multi": false,
+          "includeAll": false,
+          "allowCustomValue": false
         }
       }
     ]
