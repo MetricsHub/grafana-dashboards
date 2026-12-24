@@ -3370,7 +3370,8 @@
                         "zone": true,
                         "zone 1": true,
                         "zone 2": true,
-                        "zone 3": true
+                        "zone 3": true,
+                        "agent_host_name": true
                       },
                       "includeByName": {},
                       "indexByName": {
@@ -3418,7 +3419,8 @@
                         "site 2": 19,
                         "site 3": 24,
                         "site 4": 32,
-                        "site 5": 38
+                        "site 5": 38,
+                        "os_type": 1
                       },
                       "renameByName": {
                         "Time 1": "",
@@ -3441,7 +3443,8 @@
                         "job 2": "",
                         "location 1": "",
                         "os_type 1": "Operating System",
-                        "os_type 3": ""
+                        "os_type 3": "",
+                        "os_type": "Operating System"
                       }
                     }
                   }
