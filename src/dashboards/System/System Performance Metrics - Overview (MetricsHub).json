@@ -1217,7 +1217,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count by (host_name) (group by (host_name, protocol) (metricshub_host_up == 0))",
+                        "expr": "(count by (host_name) (group by (host_name, protocol) (metricshub_host_up == 0)))\nor\n(count by (host_name) (metricshub_host_up) * 0)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3271,7 +3271,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(group by (host_name, protocol) (metricshub_host_up{os_type=~\"$system\"} == 0))",
+                        "expr": "count(group by (host_name, protocol) (metricshub_host_up{os_type=~\"$system\"} == 0))\nor\ncount(metricshub_host_up{os_type=~\"$system\"}) * 0",
                         "instant": false,
                         "interval": "",
                         "legendFormat": "__auto",

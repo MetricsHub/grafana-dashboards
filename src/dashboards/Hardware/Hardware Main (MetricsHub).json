@@ -144,7 +144,7 @@
                   "links": [
                     {
                       "title": "Site Information",
-                      "url": "/d/SHFBpSH7z/site-information?orgId=1&var-site=${__data.fields.site}"
+                      "url": "/d/adz9bvt/site-information?orgId=1&var-site=${__data.fields.site}"
                     }
                   ],
                   "custom": {
@@ -285,7 +285,7 @@
                   "links": [
                     {
                       "title": "Site Information",
-                      "url": "/d/SHFBpSH7z/site-information?orgId=1&var-site=${__data.fields.site}"
+                      "url": "/d/adz9bvt/site-information?orgId=1&var-site=${__data.fields.site}"
                     }
                   ],
                   "custom": {
@@ -423,7 +423,7 @@
                   "links": [
                     {
                       "title": "Site Information",
-                      "url": "/d/SHFBpSH7z/site-information?orgId=1&var-site=${__data.fields.site}"
+                      "url": "/d/adz9bvt/site-information?orgId=1&var-site=${__data.fields.site}"
                     }
                   ],
                   "custom": {
@@ -973,7 +973,7 @@
                   "links": [
                     {
                       "title": "",
-                      "url": "d/c2K8skm4k/host?orgId=1&var-site=${__field.labels.site}&var-host_name=${__field.labels.host_name}"
+                      "url": "d/ad2prtc/host?orgId=1&var-site=${__field.labels.site}&var-host_name=${__field.labels.host_name}"
                     }
                   ]
                 },
@@ -1568,7 +1568,7 @@
                   "links": [
                     {
                       "title": "",
-                      "url": "d/c2K8skm4k/host?orgId=1&var-site=${__data.fields.site}&var-host_name=${__data.fields.host_name}"
+                      "url": "d/ad2prtc/host?orgId=1&var-site=${__data.fields.site}&var-host_name=${__data.fields.host_name}"
                     }
                   ]
                 },
@@ -1714,7 +1714,7 @@
                   "links": [
                     {
                       "title": "",
-                      "url": "d/c2K8skm4k/host?orgId=1&var-site=${__data.fields.site}&var-host_name=${__data.fields.host_name}"
+                      "url": "d/ad2prtc/host?orgId=1&var-site=${__data.fields.site}&var-host_name=${__data.fields.host_name}"
                     }
                   ]
                 },
@@ -2287,7 +2287,7 @@
                   "links": [
                     {
                       "title": "",
-                      "url": "/d/SHFBpSH7z/site-information?orgId=1&var-site=${__data.fields.site}"
+                      "url": "/d/adz9bvt/site-information?orgId=1&var-site=${__data.fields.site}"
                     }
                   ],
                   "custom": {
@@ -4341,7 +4341,7 @@
                   "links": [
                     {
                       "title": "Host",
-                      "url": "d/c2K8skm4k/host?orgId=1&var-host_name=${__data.fields.Hostname}&var-site=${__data.fields.Site}"
+                      "url": "d/ad2prtc/host?orgId=1&var-host_name=${__data.fields.Hostname}&var-site=${__data.fields.Site}"
                     }
                   ],
                   "noValue": "No alerts",

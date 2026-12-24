@@ -1879,7 +1879,7 @@
         "spec": {
           "id": 48,
           "title": "Failed Protocols",
-          "description": "Number of monitoring protocols currently failing to respond across all storage systems. A failed protocol means part or all of a system can no longer be monitored.",
+          "description": "Number of monitoring protocols that do not respond or refuse the credentials, across all storage systems. A failed protocol means part or all of a system can no longer be monitored.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -1899,7 +1899,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(group by (host_name, protocol) (metricshub_host_up{host_name=~\"$host_name\"} == 0))",
+                        "expr": "count(group by (host_name, protocol) (metricshub_host_up{host_name=~\"$host_name\"} == 0))\nor\ncount(metricshub_host_up{host_name=~\"$host_name\"}) * 0",
                         "instant": false,
                         "interval": "",
                         "legendFormat": "__auto",
@@ -1969,7 +1969,7 @@
         "spec": {
           "id": 49,
           "title": "Unhealthy Systems",
-          "description": "Storage systems currently reporting problems. Healthy systems are not listed.\n\nCritical Alerts: number of critical alerts currently firing on the system, plus its failed hardware components.\n\nWarnings: number of warning alerts currently firing, plus hardware components that are degraded or predicted to fail.\n\nFailed Protocols: number of monitoring protocols no longer responding on the system.\n\nFailed Connectors: number of storage connectors in error on the system.\n\nClick a system to open its detailed dashboard.",
+          "description": "Storage systems currently reporting problems. Healthy systems are not listed.\n\nCritical Alerts: number of critical alerts currently firing on the system, plus its failed hardware components.\n\nWarnings: number of warning alerts currently firing, plus hardware components that are degraded or predicted to fail.\n\nFailed Protocols: number of monitoring protocols that do not respond or refuse the credentials.\n\nFailed Connectors: number of storage connectors in error on the system.\n\nClick a system to open its detailed dashboard.",
           "links": [],
           "data": {
             "kind": "QueryGroup",
@@ -4930,7 +4930,7 @@
         "spec": {
           "id": 62,
           "title": "",
-          "description": "Health and capacity summary of each monitored storage system.\n\nStatus: ✅ healthy, ⚠️ at least one warning, ❌ at least one critical issue (unresponsive protocol, connector error, critical alert or failed hardware).\n\nCapacity: total capacity usable for data.\n\nAvailable: space reported as free and ready for new data.\n\nConsumed: space currently storing data.\n\nConsumed %: share of the usable space currently storing data.\n\nTime Until Saturation: projected time until the system's free space is fully consumed, assuming consumption keeps growing at the current rate.\n\nThin Prov. Commitment %: capacity promised to hosts relative to the usable capacity. Above 100%, more space has been committed than physically exists.\n\nClick a system to open its detailed dashboard.",
+          "description": "Health and capacity summary of each monitored storage system.\n\nStatus: ✅ healthy, ⚠️ at least one warning, ❌ at least one critical issue (failed protocol, connector error, critical alert or failed hardware).\n\nCapacity: total capacity usable for data.\n\nAvailable: space reported as free and ready for new data.\n\nConsumed: space currently storing data.\n\nConsumed %: share of the usable space currently storing data.\n\nTime Until Saturation: projected time until the system's free space is fully consumed, assuming consumption keeps growing at the current rate.\n\nThin Prov. Commitment %: capacity promised to hosts relative to the usable capacity. Above 100%, more space has been committed than physically exists.\n\nClick a system to open its detailed dashboard.",
           "links": [],
           "data": {
             "kind": "QueryGroup",

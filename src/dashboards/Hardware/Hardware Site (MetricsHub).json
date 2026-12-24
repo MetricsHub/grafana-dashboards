@@ -3150,9 +3150,9 @@
                         "editorMode": "code",
                         "expr": "(\r\n  count(ALERTS_FOR_STATE{severity=\"warning\", site=~\"$site\", alertname=~\"MetricsHub-Hardware-.*\"}) by (host_name)\r\n  or \r\n  (0 * count by (host_name) (hw_host_power_watts{site=~\"$site\"})) # This is used to make sure a column is always created\r\n)",
                         "format": "table",
-                        "instant": false,
+                        "instant": true,
                         "legendFormat": "__auto",
-                        "range": true
+                        "range": false
                       },
                       "labels": {
                         "grafana.app/export-label": "prometheus-1"
@@ -3173,9 +3173,9 @@
                         "editorMode": "code",
                         "expr": "(count by (host_name) (group by (host_name, protocol) (metricshub_host_up{site=~\"$site\"} == 0)))\nor\n(count by (host_name) (metricshub_host_up{site=~\"$site\"}) * 0)",
                         "format": "table",
-                        "instant": false,
+                        "instant": true,
                         "legendFormat": "__auto",
-                        "range": true
+                        "range": false
                       },
                       "labels": {
                         "grafana.app/export-label": "prometheus-1"
@@ -3196,9 +3196,9 @@
                         "editorMode": "code",
                         "expr": "sum by (host_name) (metricshub_connector_status{site=~\"$site\", state=\"failed\"})\nor\n(0 * count by (host_name) (hw_host_power_watts{site=~\"$site\"}))",
                         "format": "table",
-                        "instant": false,
+                        "instant": true,
                         "legendFormat": "__auto",
-                        "range": true
+                        "range": false
                       },
                       "labels": {
                         "grafana.app/export-label": "prometheus-1"
@@ -3488,8 +3488,8 @@
                   },
                   "links": [
                     {
-                      "title": "d/c2K8skm4k/host?orgId=1",
-                      "url": "d/c2K8skm4k/host?orgId=1&${site:queryparam}&var-host_name=${__data.fields.Host}"
+                      "title": "Open the host dashboard",
+                      "url": "d/ad2prtc/host?orgId=1&${site:queryparam}&var-host_name=${__data.fields.Host}"
                     }
                   ],
                   "custom": {
