@@ -10129,7 +10129,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check!=\"authentication\"})",
+                        "expr": "min by (host_name) (\n  metricshub_host_up{host_name=\"$cluster\", protocol=\"http\", check!=\"authentication\"}\n)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -11439,7 +11439,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "max by (host_name, protocol) (\n  metricshub_host_response_time_seconds{host_name=\"$cluster\", check!=\"authentication\"}\n)",
+                        "expr": "max by (host_name, protocol) (\n  metricshub_host_response_time_seconds{host_name=\"$cluster\", protocol=\"http\", check!=\"authentication\"}\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "{{host_name}} ({{protocol}})",
@@ -11563,7 +11563,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check!=\"authentication\"})",
+                        "expr": "min by (host_name) (\n  metricshub_host_up{host_name=\"$cluster\", protocol=\"http\", check!=\"authentication\"}\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "API reachable",
@@ -11587,7 +11587,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check=\"authentication\"})",
+                        "expr": "min by (host_name) (\n  metricshub_host_up{host_name=\"$cluster\", protocol=\"http\", check=\"authentication\", connector_id=\"OpenShift\"}\n)",
                         "format": "time_series",
                         "instant": false,
                         "legendFormat": "Credentials",
@@ -12547,7 +12547,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check!=\"authentication\"})) or on () vector(-1)",
+                        "expr": "(\n  min by (host_name) (\n    metricshub_host_up{host_name=\"$cluster\", protocol=\"http\", check!=\"authentication\"}\n  )\n) or on () vector(-1)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "API server",
@@ -12571,7 +12571,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(min by (host_name) (metricshub_host_up{host_name=\"$cluster\", check=\"authentication\"})) or on () vector(-1)",
+                        "expr": "(\n  min by (host_name) (\n    metricshub_host_up{host_name=\"$cluster\", protocol=\"http\", check=\"authentication\", connector_id=\"OpenShift\"}\n  )\n) or on () vector(-1)",
                         "format": "time_series",
                         "instant": true,
                         "legendFormat": "Credentials",
