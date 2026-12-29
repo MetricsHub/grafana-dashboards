@@ -60,7 +60,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d]) * avg_over_time(avg by (site) (hw_site_electricity_cost)[1y:1d]) * 365 * 24 / 1000",
+                        "expr": "avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d])\n*\navg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d])\n*\navg_over_time(avg by (site) (hw_site_electricity_cost)[1y:1d]) * 365 * 24 / 1000",
                         "format": "table",
                         "instant": true,
                         "interval": "",
@@ -144,7 +144,7 @@
                   "links": [
                     {
                       "title": "Site Information",
-                      "url": "/d/SHFBpSH7z/site-information?orgId=1&var-site=${__data.fields.site}"
+                      "url": "/d/adz9bvt/site-information?orgId=1&var-site=${__data.fields.site}"
                     }
                   ],
                   "custom": {
@@ -198,7 +198,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d]) * avg_over_time(avg by (site) (hw_site_carbon_intensity_grams)[1y:1d]) * 365 * 24 / 1000 / 1000 / 1000",
+                        "expr": "avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d])\n*\navg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d])\n*\navg_over_time(avg by (site) (hw_site_carbon_intensity_grams)[1y:1d]) * 365 * 24 / 1000 / 1000 / 1000",
                         "format": "table",
                         "instant": true,
                         "interval": "",
@@ -285,7 +285,7 @@
                   "links": [
                     {
                       "title": "Site Information",
-                      "url": "/d/SHFBpSH7z/site-information?orgId=1&var-site=${__data.fields.site}"
+                      "url": "/d/adz9bvt/site-information?orgId=1&var-site=${__data.fields.site}"
                     }
                   ],
                   "custom": {
@@ -339,7 +339,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d]) * 365 * 24",
+                        "expr": "avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d])\n*\navg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d]) * 365 * 24",
                         "format": "table",
                         "instant": true,
                         "interval": "",
@@ -423,7 +423,7 @@
                   "links": [
                     {
                       "title": "Site Information",
-                      "url": "/d/SHFBpSH7z/site-information?orgId=1&var-site=${__data.fields.site}"
+                      "url": "/d/adz9bvt/site-information?orgId=1&var-site=${__data.fields.site}"
                     }
                   ],
                   "custom": {
@@ -477,7 +477,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(hw_host_power_watts) ",
+                        "expr": "sum(hw_host_power_watts)",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "Total Power"
@@ -973,7 +973,7 @@
                   "links": [
                     {
                       "title": "",
-                      "url": "d/c2K8skm4k/host?orgId=1&var-site=${__field.labels.site}&var-host_name=${__field.labels.host_name}"
+                      "url": "d/ad2prtc/host?orgId=1&var-site=${__field.labels.site}&var-host_name=${__field.labels.host_name}"
                     }
                   ]
                 },
@@ -1568,7 +1568,7 @@
                   "links": [
                     {
                       "title": "",
-                      "url": "d/c2K8skm4k/host?orgId=1&var-site=${__data.fields.site}&var-host_name=${__data.fields.host_name}"
+                      "url": "d/ad2prtc/host?orgId=1&var-site=${__data.fields.site}&var-host_name=${__data.fields.host_name}"
                     }
                   ]
                 },
@@ -1714,7 +1714,7 @@
                   "links": [
                     {
                       "title": "",
-                      "url": "d/c2K8skm4k/host?orgId=1&var-site=${__data.fields.site}&var-host_name=${__data.fields.host_name}"
+                      "url": "d/ad2prtc/host?orgId=1&var-site=${__data.fields.site}&var-host_name=${__data.fields.host_name}"
                     }
                   ]
                 },
@@ -1920,7 +1920,7 @@
                       "version": "v0",
                       "spec": {
                         "exemplar": false,
-                        "expr": "count by (vendor) (label_replace(hw_status{hw_type=\"enclosure\", state=\"present\"}, \"vendor\", \"Unknown\", \"vendor\", \"^$\"))",
+                        "expr": "count by (vendor) (\n  label_replace(\n    hw_status{hw_type=\"enclosure\", state=\"present\"},\n    \"vendor\", \"Unknown\", \"vendor\", \"^$\"\n  )\n)",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "{{vendor}}"
@@ -2010,7 +2010,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "avg by (site) (avg_over_time(hw_site_electricity_cost{site != \"\"}[1d])) ",
+                        "expr": "avg by (site) (avg_over_time(hw_site_electricity_cost{site != \"\"}[1d]))",
                         "format": "table",
                         "instant": true,
                         "interval": "",
@@ -2130,7 +2130,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(count by (host_name, site) (avg_over_time(metricshub_host_configured[1h]))) by (site)\r\n/\r\nscalar(sum(count by (host_name, site) (avg_over_time(metricshub_host_configured[1h]))))",
+                        "expr": "sum(count by (host_name, site) (avg_over_time(metricshub_host_configured[1h]))) by (site)\n/\nscalar(sum(count by (host_name, site) (avg_over_time(metricshub_host_configured[1h]))))",
                         "format": "table",
                         "instant": true,
                         "interval": "",
@@ -2287,7 +2287,7 @@
                   "links": [
                     {
                       "title": "",
-                      "url": "/d/SHFBpSH7z/site-information?orgId=1&var-site=${__data.fields.site}"
+                      "url": "/d/adz9bvt/site-information?orgId=1&var-site=${__data.fields.site}"
                     }
                   ],
                   "custom": {
@@ -2657,7 +2657,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d])) * 365 * 24",
+                        "expr": "sum(\n  avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d])\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d])\n) * 365 * 24",
                         "format": "time_series",
                         "instant": true,
                         "interval": "",
@@ -2749,7 +2749,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d]) * avg_over_time(avg by (site) (hw_site_electricity_cost)[1y:1d])) * 365 * 24 / 1000",
+                        "expr": "sum(\n  avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d])\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d])\n  *\n  avg_over_time(avg by (site) (hw_site_electricity_cost)[1y:1d])\n) * 365 * 24 / 1000",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "Yearly Cost"
@@ -2836,7 +2836,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(avg_over_time(sum by (site) (hw_host_power_watts)[30d:1h]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[30d:1h]) * avg_over_time(avg by (site) (hw_site_carbon_intensity_grams)[30d:1h])) * 30.467 * 24 / 1000 / 1000 / 1000",
+                        "expr": "sum(\n  avg_over_time(sum by (site) (hw_host_power_watts)[30d:1h])\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[30d:1h])\n  *\n  avg_over_time(avg by (site) (hw_site_carbon_intensity_grams)[30d:1h])\n) * 30.467 * 24 / 1000 / 1000 / 1000",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "Monthly CO₂ Emissions"
@@ -2923,7 +2923,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(avg_over_time(sum by (site) (hw_host_power_watts)[30d:1h]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[30d:1h])) * 30.437 * 24",
+                        "expr": "sum(\n  avg_over_time(sum by (site) (hw_host_power_watts)[30d:1h])\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[30d:1h])\n) * 30.437 * 24",
                         "format": "time_series",
                         "instant": true,
                         "interval": "",
@@ -3015,7 +3015,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(avg_over_time(sum by (site) (hw_host_power_watts)[30d:1h]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[30d:1h]) * avg_over_time(avg by (site) (hw_site_electricity_cost)[30d:1h])) * 30.437 * 24 / 1000",
+                        "expr": "sum(\n  avg_over_time(sum by (site) (hw_host_power_watts)[30d:1h])\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[30d:1h])\n  *\n  avg_over_time(avg by (site) (hw_site_electricity_cost)[30d:1h])\n) * 30.437 * 24 / 1000",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "Monthly Cost"
@@ -3102,7 +3102,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d]) * avg_over_time(avg by (site) (hw_site_carbon_intensity_grams)[1y:1d])) * 365 * 24 / 1000 / 1000 / 1000",
+                        "expr": "sum(\n  avg_over_time(sum by (site) (hw_host_power_watts)[1y:1d])\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[1y:1d])\n  *\n  avg_over_time(avg by (site) (hw_site_carbon_intensity_grams)[1y:1d])\n) * 365 * 24 / 1000 / 1000 / 1000",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "Yearly CO₂ Emissions"
@@ -3189,7 +3189,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(avg_over_time(sum by (site) (hw_host_power_watts)[1d:5m]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[1d:5m])) * 24",
+                        "expr": "sum(\n  avg_over_time(sum by (site) (hw_host_power_watts)[1d:5m])\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[1d:5m])\n) * 24",
                         "format": "time_series",
                         "instant": true,
                         "interval": "",
@@ -3278,7 +3278,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(sum by (site) (increase(hw_host_energy_joules_total[$__range])) * avg_over_time(avg by (site) (hw_site_pue_ratio)[$__range:5m]) * avg_over_time(avg by (site) (hw_site_electricity_cost)[$__range:5m])) / 3600 / 1000",
+                        "expr": "sum(\n  sum by (site) (increase(hw_host_energy_joules_total[$__range]))\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[$__range:5m])\n  *\n  avg_over_time(avg by (site) (hw_site_electricity_cost)[$__range:5m])\n) / 3600 / 1000",
                         "legendFormat": "Today's Live Cost",
                         "range": true
                       },
@@ -3366,7 +3366,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(avg_over_time(sum by (site) (hw_host_power_watts)[1d:5m]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[1d:5m]) * avg_over_time(avg by (site) (hw_site_carbon_intensity_grams)[1d:5m])) * 24 / 1000 / 1000 / 1000",
+                        "expr": "sum(\n  avg_over_time(sum by (site) (hw_host_power_watts)[1d:5m])\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[1d:5m])\n  *\n  avg_over_time(avg by (site) (hw_site_carbon_intensity_grams)[1d:5m])\n) * 24 / 1000 / 1000 / 1000",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "Daily CO₂ Emissions"
@@ -3453,7 +3453,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": true,
-                        "expr": "sum(avg_over_time(sum by (site) (hw_host_power_watts)[1d:5m]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[1d:5m])) * 24 + ignoring(year, month, day) group_right\r\n  count_values without() (\"year\", year(timestamp(\r\n    count_values without() (\"month\", month(timestamp(\r\n\t\t\tcount_values without() (\"day\", day_of_month(timestamp(\r\n        sum((sum by (site) (increase(hw_host_energy_joules_total{site != \"\"} [1d]))) / avg by (site) (increase(timestamp(hw_host_energy_joules_total{site != \"\"})[1d:1d])) * 24 * avg by (site) (hw_site_pue_ratio{site != \"\"}))\r\n\t\t\t\t)))\r\n    )))\r\n  ))) * 0",
+                        "expr": "sum(\n  avg_over_time(sum by (site) (hw_host_power_watts)[1d:5m])\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[1d:5m])\n) * 24\n+ ignoring(year, month, day) group_right\ncount_values without() (\n  \"year\",\n  year(\n    timestamp(\n      count_values without() (\n        \"month\",\n        month(\n          timestamp(\n            count_values without() (\n              \"day\",\n              day_of_month(\n                timestamp(\n                  sum(\n                    (sum by (site) (increase(hw_host_energy_joules_total{site != \"\"} [1d])))\n                    /\n                    avg by (site) (\n                      increase(timestamp(hw_host_energy_joules_total{site != \"\"})[1d:1d])\n                    ) * 24 * avg by (site) (hw_site_pue_ratio{site != \"\"})\n                  )\n                )\n              )\n            )\n          )\n        )\n      )\n    )\n  )\n) * 0",
                         "format": "table",
                         "instant": false,
                         "interval": "",
@@ -3936,7 +3936,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "count(max by (host_name, site) (metricshub_connector_status{state=\"ok\"} == 1)) / sum(max by (host_name, site) (present_over_time(metricshub_host_configured[1h])))",
+                        "expr": "count(max by (host_name, site) (metricshub_connector_status{state=\"ok\"} == 1))\n/\nsum(max by (host_name, site) (present_over_time(metricshub_host_configured[1h])))",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "Coverage"
@@ -4032,7 +4032,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "(sum(hw_host_power_watts{quality=\"estimated\"} * 15) + sum(hw_host_power_watts{quality=\"measured\"} * 5) + 10000 * (sum(present_over_time(metricshub_host_configured[1h])) - (count(max by (host_name) (metricshub_connector_status{state=\"ok\"} == 1))))) / (sum(hw_host_power_watts) + 100 * (sum(present_over_time(metricshub_host_configured[1h])) - (count(max by (host_name) (metricshub_connector_status{state=\"ok\"} == 1)))))",
+                        "expr": "(\n  sum(hw_host_power_watts{quality=\"estimated\"} * 15)\n  +\n  sum(hw_host_power_watts{quality=\"measured\"} * 5)\n  +\n  10000\n  *\n  (\n    sum(present_over_time(metricshub_host_configured[1h]))\n    -\n    (count(max by (host_name) (metricshub_connector_status{state=\"ok\"} == 1)))\n  )\n)\n/\n(\n  sum(hw_host_power_watts)\n  +\n  100\n  *\n  (\n    sum(present_over_time(metricshub_host_configured[1h]))\n    -\n    (count(max by (host_name) (metricshub_connector_status{state=\"ok\"} == 1)))\n  )\n)",
                         "instant": true,
                         "legendFormat": "Margin of Error",
                         "range": false
@@ -4341,7 +4341,7 @@
                   "links": [
                     {
                       "title": "Host",
-                      "url": "d/c2K8skm4k/host?orgId=1&var-host_name=${__data.fields.Hostname}&var-site=${__data.fields.Site}"
+                      "url": "d/ad2prtc/host?orgId=1&var-host_name=${__data.fields.Hostname}&var-site=${__data.fields.Site}"
                     }
                   ],
                   "noValue": "No alerts",
@@ -4475,7 +4475,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(sum by (site) (hw_host_power_watts) * avg by (site) (avg_over_time(hw_site_pue_ratio{site=~\"$site\"}[2h])))",
+                        "expr": "sum(\n  sum by (site) (hw_host_power_watts)\n  *\n  avg by (site) (avg_over_time(hw_site_pue_ratio{site=~\"$site\"}[2h]))\n)",
                         "instant": false,
                         "legendFormat": "Total Power * PUE",
                         "range": true
@@ -4605,7 +4605,7 @@
                       "version": "v0",
                       "spec": {
                         "editorMode": "code",
-                        "expr": "sum(sum by (site) (increase(hw_host_energy_joules_total{site !=\"\"}[$__range])) * avg_over_time(avg by (site) (hw_site_pue_ratio)[$__range:5m])) / 3600",
+                        "expr": "sum(\n  sum by (site) (increase(hw_host_energy_joules_total{site !=\"\"}[$__range]))\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[$__range:5m])\n) / 3600",
                         "legendFormat": "Today's Live Consumption ",
                         "range": true
                       },
@@ -4693,7 +4693,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(sum by (site) (increase(hw_host_energy_joules_total[$__range])) * avg_over_time(avg by (site) (hw_site_pue_ratio)[$__range:5m]) * avg_over_time(avg by (site) (hw_site_carbon_intensity_grams)[$__range:5m])) / 3600 / 1000 / 1000 / 1000",
+                        "expr": "sum(\n  sum by (site) (increase(hw_host_energy_joules_total[$__range]))\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[$__range:5m])\n  *\n  avg_over_time(avg by (site) (hw_site_carbon_intensity_grams)[$__range:5m])\n) / 3600 / 1000 / 1000 / 1000",
                         "instant": true,
                         "legendFormat": "Today's Live CO₂ Emissions",
                         "range": false
@@ -4863,7 +4863,7 @@
                       "spec": {
                         "editorMode": "code",
                         "exemplar": false,
-                        "expr": "sum(avg_over_time(sum by (site) (hw_host_power_watts)[1d:5m]) * avg_over_time(avg by (site) (hw_site_pue_ratio)[1d:5m]) * avg_over_time(avg by (site) (hw_site_electricity_cost)[1d:5m])) * 24 / 1000",
+                        "expr": "sum(\n  avg_over_time(sum by (site) (hw_host_power_watts)[1d:5m])\n  *\n  avg_over_time(avg by (site) (hw_site_pue_ratio)[1d:5m])\n  *\n  avg_over_time(avg by (site) (hw_site_electricity_cost)[1d:5m])\n) * 24 / 1000",
                         "instant": true,
                         "interval": "",
                         "legendFormat": "Daily Cost"
